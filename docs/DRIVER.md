@@ -43,7 +43,9 @@ sudo dpkg -i cuda-keyring_1.1-1_all.deb
 sudo apt update
 
 # 2. remover o driver do Debian, para não misturar as duas origens
-sudo apt purge 'nvidia-*' 'libnvidia-*'
+#    (firmware-nvidia-gsp, xserver-xorg-video-nvidia e glx-alternative-nvidia não casam
+#    com 'nvidia-*' e são da série 550: o GSP antigo conflita com o driver novo)
+sudo apt purge 'nvidia-*' 'libnvidia-*' firmware-nvidia-gsp xserver-xorg-video-nvidia glx-alternative-nvidia
 
 # 3. instalar o driver da NVIDIA (o Strata traz o próprio CUDA; o toolkit não é necessário)
 sudo apt install nvidia-open    # RTX 20 ou mais nova (a RTX 4050 é); ou cuda-drivers
@@ -64,5 +66,6 @@ sudo apt install nvidia-driver firmware-misc-nonfree       # driver 550 do Debia
 sudo reboot
 ```
 
-> Os nomes de pacote acima seguem a documentação da NVIDIA e do Debian, mas **não foram executados
-> nesta máquina**. Confira cada comando na página oficial antes de rodar.
+> Conferido em 24/12/2026 nesta máquina (RTX 4050 Mobile, kernel 6.12.121, Secure Boot desligado,
+> `linux-headers` do kernel instalados): o repositório `debian13/x86_64` existe, o `cuda-keyring_1.1-1_all.deb`
+> está lá e o `nvidia-open` vai até 620.70.10. Os comandos de instalação ainda **não foram executados**.
