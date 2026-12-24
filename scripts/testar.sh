@@ -32,7 +32,7 @@ t3() {
 
 seguranca() {
   titulo "S1. Portas só em 127.0.0.1"
-  for porta in "$STRATA_PORT" 8000; do
+  for porta in "$STRATA_PORT" $PORTAS_APPS; do
     linhas=$(ss -ltnH "sport = :$porta" 2>/dev/null || true)
     if [ -z "$linhas" ]; then info "porta $porta: nada escutando"
     elif grep -qvE '^(127\.0\.0\.1|\[::1\]):' <<<"$(awk '{print $4}' <<<"$linhas")"; then

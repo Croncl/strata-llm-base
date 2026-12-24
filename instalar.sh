@@ -8,6 +8,9 @@ ajuda() {
   cat <<'EOF'
 Uso: ./instalar.sh PASSO
 
+Para fazer tudo de uma vez:
+  tudo          confere, instala, baixa, inicia, testa e cria atalhos (pode repetir)
+
 Passos, na ordem:
   verificar     confere GPU, driver, CPU, RAM, disco e programas (não muda nada)
   strata        instala o Strata pela forma segura (baixa, confere sha256, mostra, pergunta)
@@ -15,6 +18,8 @@ Passos, na ordem:
   iniciar       inicia o Strata em 127.0.0.1, com chave de API
   testar        testes T1 a T3 (servidor, primeira resposta, velocidade)
   seguranca     testes S1 e S3 (portas locais, API exige chave)
+  atalhos       cria ícones no menu: chat, iniciar e parar (desfazer: atalhos remover)
+  autoiniciar   inicia o modelo ao entrar na sessão (desfazer: nao-autoiniciar)
   editor        liga o VSCodium ou o VS Code ao Strata, pela extensão Cline (opcional)
 
 Outros:
@@ -29,7 +34,7 @@ EOF
 menu() {
   echo "Kit IA local: Qwen4-35B-A3B no Strata"
   PS3="Escolha o número do passo (Ctrl+D sai): "
-  select passo in verificar strata plano iniciar testar seguranca editor estado parar ajuda; do
+  select passo in tudo verificar strata plano iniciar testar seguranca atalhos editor estado parar ajuda; do
     [ -n "${passo:-}" ] && { executar "$passo" || true; echo; }
   done
 }
@@ -42,6 +47,9 @@ executar() {
     testar) bash "$D/testar.sh" motor ;;
     seguranca) bash "$D/testar.sh" seguranca ;;
     gpu-log) bash "$D/testar.sh" gpu-log ;;
+    tudo) bash "$D/tudo.sh" ;;
+    atalhos) bash "$D/atalhos.sh" "${2:-criar}" ;;
+    autoiniciar | nao-autoiniciar) bash "$D/atalhos.sh" "$1" ;;
     editor) bash "$D/editor.sh" "${@:2}" ;;
     ajuda | -h | --help) ajuda ;;
     *) echo "Passo desconhecido: $1" >&2; ajuda; return 1 ;;

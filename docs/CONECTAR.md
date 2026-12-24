@@ -48,6 +48,39 @@ resposta = llm.chat.completions.create(
 print(resposta.choices[0].message.content)
 ```
 
+## Cliente pronto para copiar
+
+[exemplos/cliente.py](../exemplos/cliente.py) é um arquivo só, sem dependências. Ele lê a chave, descobre o modelo,
+espera na fila, transforma falhas em mensagens claras e confere respostas em JSON. Copie-o para o seu projeto:
+
+```python
+from cliente import LLM, ErroLLM, citacao_existe
+
+llm = LLM()                     # ou LLM_BASE_URL, LLM_MODEL e LLM_API_KEY_FILE no ambiente
+try:
+    print(llm.perguntar("Quanto é 17 x 23 + 144 / 12?"))
+    pessoa = llm.json("Extraia: Ana, 31 anos.", {
+        "type": "object",
+        "properties": {"nome": {"type": "string"}, "idade": {"type": "integer"}},
+        "required": ["nome", "idade"],
+    })
+except ErroLLM as erro:
+    print(erro)                 # mensagem que pode ir para a tela
+```
+
+## Quanto raciocínio pedir
+
+O campo `reasoning_effort` muda muito o resultado. A conta `17 x 23 + 144 / 12` (403), 4 vezes em cada modo:
+
+| Valor | Acertos | Tempo médio | Use para |
+|---|---|---|---|
+| `none` | 0 de 4 | 0,3 s | reescrever, resumir e formatar um texto que você enviou |
+| `low` | 4 de 4 | 1,4 s | padrão para perguntas, extração, contas e código simples |
+| `medium` | 4 de 4 | 2,6 s | problemas com vários passos |
+
+**O raciocínio conta no `max_tokens`.** Com limite de 300 num texto de 7.500 tokens, uma resposta voltou vazia; com
+2000, deu certo. Use um limite folgado e trate `finish_reason: "length"` como erro.
+
 ## O que funciona
 
 Conferido em 24/12/2026 com o Strata 0.2.41:
@@ -112,6 +145,9 @@ secrets:
 Arquivos maiores que o contexto, busca em documentos, memória e ferramentas: veja [IDEIAS.md](IDEIAS.md).
 
 ## Exemplo completo
+
+Acrescente a porta do seu projeto em `PORTAS_APPS`, no `~/.config/ia-local/ia-local.env`, para o
+`bash instalar.sh seguranca` conferir se ela só aceita conexões deste computador.
 
 O [voice2prompt](https://github.com/Croncl/voice2prompt) foi adaptado seguindo este guia: configuração por
 variáveis, chave lida de arquivo, resposta em JSON e aviso na tela quando o LLM não responde.

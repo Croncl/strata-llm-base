@@ -54,6 +54,7 @@ carregar_conf() {
   . "$CONF_FILE"
   : "${STRATA_FAMILY:=qwen4-35b-a3b}" "${STRATA_MODEL:=Compact}" "${STRATA_CONTEXT:=32k}"
   : "${STRATA_PORT:=8080}" "${STRATA_DRAFTING:=}" "${STRATA_EXTRA:=}"
+  : "${PORTAS_APPS:=8000}"
   STRATA_URL="http://127.0.0.1:${STRATA_PORT}"
 }
 

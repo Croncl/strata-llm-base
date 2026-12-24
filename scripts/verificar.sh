@@ -3,6 +3,8 @@
 # Uso: scripts/verificar.sh [--sudo]   (--sudo também lê os pentes de RAM e o firewall)
 # shellcheck source=scripts/lib.sh
 . "$(dirname "$0")/lib.sh"
+# Sem criar a configuração: este passo não muda nada
+if [ -f "$CONF_FILE" ]; then carregar_conf; else STRATA_URL="http://127.0.0.1:8080"; fi
 
 USAR_SUDO=0
 [ "${1:-}" = "--sudo" ] && USAR_SUDO=1
@@ -24,7 +26,10 @@ if tem nvidia-smi && linha=$(nvidia-smi --query-gpu=name,driver_version,memory.t
     info "Veja docs/DRIVER.md antes de trocar: saiba como voltar atrás."
   fi
   if [ "$vram" -lt 5500 ]; then aviso "Menos de 6 GB de VRAM: o Compact pode não abrir"; fi
-  if [ "$usada" -gt 300 ]; then
+  saude=$(curl -fsS --max-time 3 "$STRATA_URL/health" 2>/dev/null || true)
+  if [[ "$saude" == *'"strata"'* ]]; then
+    ok "O Strata já está rodando e usa a GPU (${usada} MiB)"
+  elif [ "$usada" -gt 300 ]; then
     aviso "A GPU já usa ${usada} MiB em repouso. Ideal: perto de zero (só um LLM na memória)"
     nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>/dev/null |
       sed 's/^/         usando a GPU: /' || true
@@ -34,6 +39,9 @@ if tem nvidia-smi && linha=$(nvidia-smi --query-gpu=name,driver_version,memory.t
   fi
 else
   falha "nvidia-smi não encontrado ou sem GPU NVIDIA visível"
+  outras=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' | cut -d' ' -f2- | paste -sd';' - || true)
+  [ -n "$outras" ] && info "Placas encontradas: $outras"
+  info "Este kit só foi feito para NVIDIA RTX. Para AMD Radeon, veja docs/PLACAS.md"
 fi
 
 titulo "CPU"
@@ -57,7 +65,10 @@ swap_mb=$(awk '/SwapTotal/ {printf "%d", $2/1024}' /proc/meminfo)
 if [ "$swap_mb" -gt 0 ]; then ok "Swap ativo (${swap_mb} MiB)"; else aviso "Swap desligado (recomendado ligar)"; fi
 
 livre_gb=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc '0-9')
-if [ "$livre_gb" -ge 60 ]; then ok "Disco: ${livre_gb} GB livres em $HOME (precisa de 60)"
+modelos="${XDG_DATA_HOME:-$HOME/.local/share}/strata/Strata-data/models"
+baixado_gb=$(du -s -BG "$modelos" 2>/dev/null | tr -dc '0-9\t' | cut -f1 || true)
+if [ "${baixado_gb:-0}" -ge 25 ] && [ "$livre_gb" -ge 5 ]; then ok "Disco: modelo já baixado (${baixado_gb} GB); ${livre_gb} GB livres"
+elif [ "$livre_gb" -ge 60 ]; then ok "Disco: ${livre_gb} GB livres em $HOME (precisa de 60)"
 else falha "Disco: ${livre_gb} GB livres em $HOME; o plano pede 60 GB"
 fi
 disco=$(df --output=source "$HOME" | tail -1)

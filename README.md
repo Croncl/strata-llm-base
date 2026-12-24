@@ -6,9 +6,12 @@ e usá-la em vários projetos. O kit instala, inicia e testa o modelo **Qwen4-35
 
 > Kit **não oficial**: não é feito nem mantido pelos autores do Strata ou do Qwen.
 
-**Estado (24/12/2026):** funcionando num notebook com RTX 4050 de 6 GB, Debian 13 e driver 620.70.10.
-Média de **27,9 tokens por segundo** (3 execuções, contexto de 32k). Passaram os testes T1 a T3, S1 e S3; os
-demais ainda não foram feitos ([docs/TESTES.md](docs/TESTES.md)).
+**Estado (24/12/2026):** funcionando num notebook com RTX 4050 de 6 GB, 32 GB de RAM e Debian 13, a cerca de **26 a
+28 tokens por segundo**. Passaram os testes de servidor, velocidade, texto longo e segurança básica. Falta o teste de 30
+minutos de uso e a instalação do zero em outra máquina.
+
+**Vai continuar o projeto?** Comece por [docs/HANDOFF.md](docs/HANDOFF.md): o que está pronto, o que falta e o próximo
+passo.
 
 ## Como funciona
 
@@ -86,7 +89,7 @@ Os detalhes técnicos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 | Item | Mínimo | Observação |
 |---|---|---|
 | Sistema | Linux x86-64 (feito e testado no Debian 13) | No Windows, use o instalador do próprio Strata |
-| GPU | NVIDIA RTX com 6 GB | Parte do modelo fica na RAM |
+| GPU | NVIDIA RTX com 6 GB | Parte do modelo fica na RAM. AMD Radeon (inclusive a 780M): veja [docs/PLACAS.md](docs/PLACAS.md) |
 | Driver NVIDIA | **580.65+** (ou 575.51+ com o motor CUDA 12) | O Debian 13 traz o 550: veja [docs/DRIVER.md](docs/DRIVER.md) |
 | CPU | com AVX2, FMA e F16C | Intel de 4ª geração ou mais nova |
 | RAM | 32 GB | 16 GB abre, mas fica lento |
@@ -98,24 +101,41 @@ Os detalhes técnicos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 ```bash
 git clone https://github.com/Croncl/strata-llm-base.git
 cd strata-llm-base
-./instalar.sh            # menu com os passos
+bash instalar.sh tudo
 ```
 
-> Se a pasta estiver num disco exFAT ou NTFS (sem permissão de execução), use `bash instalar.sh`
-> no lugar de `./instalar.sh`.
+O `tudo` confere o computador, instala o Strata, baixa o modelo (cerca de 30 GB), inicia, testa e oferece criar ícones
+no menu. Ele pergunta antes de executar o instalador do Strata e antes de baixar o modelo. Se parar no meio, rode de
+novo: o que já está pronto é pulado.
 
-Ou passo a passo:
+O driver da NVIDIA fica por sua conta, porque a troca exige senha de administrador e reinício. Se faltar, o `tudo`
+para, avisa e continua na próxima vez ([docs/DRIVER.md](docs/DRIVER.md)).
+
+### No dia a dia
+
+| Quero | Comando | Ou no menu |
+|---|---|---|
+| Abrir o chat | | IA local: chat |
+| Iniciar o modelo | `bash instalar.sh iniciar` | IA local: iniciar |
+| Parar e liberar a placa de vídeo | `bash instalar.sh parar` | IA local: parar |
+| Ver se está rodando | `bash instalar.sh estado` | |
+| Iniciar sozinho ao entrar na sessão | `bash instalar.sh autoiniciar` | |
+| Criar ou remover os ícones | `bash instalar.sh atalhos` ou `atalhos remover` | |
+
+Depois de reiniciar o computador, o modelo não volta sozinho, a menos que você ligue o `autoiniciar`.
+
+### Passo a passo
+
+O `tudo` chama estes passos, que também funcionam separados. `bash instalar.sh` sem nada mostra um menu.
 
 ```bash
-./instalar.sh verificar  # 1. confere o computador; não muda nada
-./instalar.sh strata     # 2. instala o Strata: baixa, confere o sha256, mostra e pergunta antes de executar
-./instalar.sh plano      # 3. mostra o que será baixado (~30 GB), sem iniciar
-./instalar.sh iniciar    # 4. baixa o que faltar e inicia em 127.0.0.1:8080, com chave
-./instalar.sh testar     # 5. testes T1 a T3: servidor, primeira resposta, velocidade
-./instalar.sh seguranca  # 6. testes S1 e S3: portas só locais e API exige chave
+bash instalar.sh verificar  # 1. confere o computador; não muda nada
+bash instalar.sh strata     # 2. instala o Strata: baixa, confere o sha256, mostra e pergunta antes de executar
+bash instalar.sh plano      # 3. mostra o que será baixado, sem iniciar
+bash instalar.sh iniciar    # 4. baixa o que faltar e inicia em 127.0.0.1:8080, com chave
+bash instalar.sh testar     # 5. testes T1 a T3: servidor, primeira resposta, velocidade
+bash instalar.sh seguranca  # 6. testes S1 e S3: portas só locais e API exige chave
 ```
-
-Para parar: `./instalar.sh parar`. Para ver o estado: `./instalar.sh estado`.
 
 ### Conversar com o modelo
 
@@ -136,7 +156,7 @@ No primeiro uso o kit cria `~/.config/ia-local/` (permissão 700) com:
 
 | Arquivo | Conteúdo |
 |---|---|
-| `ia-local.env` | modelo, contexto, porta, rascunho e opções extras (modelo em [config/ia-local.env.example](config/ia-local.env.example)) |
+| `ia-local.env` | modelo, contexto, porta, rascunho, portas dos seus projetos e opções extras (modelo em [config/ia-local.env.example](config/ia-local.env.example)) |
 | `strata.key` | chave da API, gerada com `openssl rand -hex 32` (permissão 600). Nunca vai para o Git |
 
 Para usar a chave em outro programa (voice2prompt, OpenCode, curl):
@@ -151,10 +171,17 @@ Qualquer programa que fale a API da OpenAI pode usar este servidor: basta o ende
 `http://127.0.0.1:8080/v1`, o nome do modelo e a chave. Exemplos em Python, Docker e a migração do Ollama
 estão em **[docs/CONECTAR.md](docs/CONECTAR.md)**.
 
+Em Python, copie [exemplos/cliente.py](exemplos/cliente.py) para o seu projeto: é um arquivo só, sem dependências.
+
+```python
+from cliente import LLM
+print(LLM().perguntar("Explique o que é um modelo MoE em 2 frases."))
+```
+
 ## Usar no VSCodium e no VS Code
 
 ```bash
-./instalar.sh editor     # com o Strata rodando
+bash instalar.sh editor     # com o Strata rodando
 ```
 
 Instala a extensão Cline (perguntando antes) e a configura para o Qwen4 local. Ele explica, altera e testa
@@ -165,7 +192,7 @@ código dentro do editor, com a sua aprovação. Passo a passo, limites e cuidad
 
 O voice2prompt fala com o Strata pela API da OpenAI (branch `strata` do voice2prompt, ADR 0010). Em
 24/12/2026 esse branch ainda não estava publicado no GitHub.
-Com o Strata rodando (`./instalar.sh iniciar`), no voice2prompt:
+Com o Strata rodando (`bash instalar.sh iniciar`), no voice2prompt:
 
 ```bash
 cp .env.example .env     # LLM_BASE_URL=http://127.0.0.1:8080/v1 e a chave em ~/.config/ia-local/strata.key
@@ -173,7 +200,8 @@ docker compose up -d --build
 ```
 
 Abra http://127.0.0.1:8000. O app usa a rede do host e também escuta só em `127.0.0.1`.
-Depois rode `./instalar.sh seguranca` aqui: o S1 confere as portas 8000 e 8080.
+Depois rode `bash instalar.sh seguranca` aqui: o S1 confere a porta do Strata e as portas listadas em
+`PORTAS_APPS` no `ia-local.env`.
 
 ## Medir velocidade
 
@@ -192,9 +220,9 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 
 | Grupo | Como rodar | Onde |
 |---|---|---|
-| T1–T3 (motor) | `./instalar.sh testar` | automático |
-| S1, S3 (segurança) | `./instalar.sh seguranca` | automático |
-| T4–T10, S2, S4–S8, V1–V7 | à mão | [docs/TESTES.md](docs/TESTES.md) |
+| T1–T3 (motor) | `bash instalar.sh testar` | automático |
+| S1, S3 (segurança) | `bash instalar.sh seguranca` | automático |
+| T4–T10, S2, S4–S8, V1–V7 | à mão (T4, T5 e parte do T7 já feitos) | [docs/TESTES.md](docs/TESTES.md) |
 | Testes do próprio kit | `python3 -m unittest discover -s tests` e `shellcheck instalar.sh scripts/*.sh` | rodam no CI |
 
 ## Segurança
@@ -209,7 +237,9 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 
 ## Documentos
 
+- [docs/HANDOFF.md](docs/HANDOFF.md): onde o projeto parou e como continuar
 - [docs/CONECTAR.md](docs/CONECTAR.md): como ligar outro projeto a este servidor
+- [docs/PLACAS.md](docs/PLACAS.md): em que placas de vídeo funciona, e o caso da Radeon 780M
 - [docs/EDITOR.md](docs/EDITOR.md): usar no VSCodium e no VS Code
 - [docs/IDEIAS.md](docs/IDEIAS.md): o que construir em volta do modelo: arquivos grandes, busca, grafo, memória
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as peças se ligam, portas, onde fica cada arquivo
@@ -224,11 +254,11 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 |---|---|
 | `verificar` falha no driver | [docs/DRIVER.md](docs/DRIVER.md) |
 | "the feed has no engine for this PC" | driver antigo: `strata update --check` diz o mínimo; veja [docs/DRIVER.md](docs/DRIVER.md) |
-| Download interrompido | rode `./instalar.sh iniciar` de novo: o Strata continua de onde parou |
+| Download interrompido | rode `bash instalar.sh iniciar` de novo: o Strata continua de onde parou |
 | `strata` não encontrado | abra um novo terminal, ou use `~/.local/bin/strata` |
-| Falta de memória | `STRATA_DRAFTING=off`, `STRATA_CONTEXT=16k` ou `STRATA_EXTRA=--kv q4_0` no `ia-local.env`, depois `./instalar.sh reiniciar` |
+| Falta de memória | `STRATA_DRAFTING=off`, `STRATA_CONTEXT=16k` ou `STRATA_EXTRA=--kv q4_0` no `ia-local.env`, depois `bash instalar.sh reiniciar` |
 | Porta ocupada | `STRATA_PORT=8081` no `ia-local.env` |
-| Quero escolher pelas telas do Strata | `STRATA_TUI=1 ./instalar.sh iniciar` |
+| Quero escolher pelas telas do Strata | `STRATA_TUI=1 bash instalar.sh iniciar` |
 
 ## Licença
 

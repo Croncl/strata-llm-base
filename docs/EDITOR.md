@@ -34,6 +34,24 @@ Instale "Cline" (`saoudrizwan.claude-dev`) pela aba de extensões. Nas configura
 
 O tamanho do contexto importa: sem ele o Cline supõe 128 mil tokens e manda mais texto do que o servidor aceita.
 
+### Se você já usa o Roo Code
+
+Também funciona pela mesma API, mas o Roo Code foi encerrado em 15/05/2026 e não recebe mais correções. Para o dia a
+dia, prefira o Cline. Nas configurações do Roo, crie um **Perfil de configuração** novo e preencha:
+
+| Campo | Valor |
+|---|---|
+| Provedor de API | OpenAI Compatible |
+| URL Base | `http://127.0.0.1:8080/v1` |
+| Chave de API | resultado de `cat ~/.config/ia-local/strata.key` |
+| Modelo | `qwen4-35b-a3b-compact` |
+| Máximo de Tokens de Saída | `4096` |
+| Tamanho da Janela de Contexto | `32768` |
+| Suporte a Imagens | desligado |
+
+Os nomes foram conferidos na versão 3.54.0; a ligação com o Strata não foi testada. Use um agente por vez: o servidor
+atende um pedido por vez.
+
 ## Primeiro uso
 
 1. Abra uma pasta que esteja no Git, para poder desfazer.
