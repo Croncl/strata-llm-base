@@ -46,7 +46,7 @@ Navegador (digitar ou falar)
 | Kit (`instalar.sh`, `scripts/`) | este repositório | este repositório | pronto; testado sem o motor |
 | Strata Terminal 0.2.41 | `~/.local/share/strata/terminal/`, link em `~/.local/bin/strata` | `./instalar.sh strata` | instalado |
 | Motor do Strata (CUDA 13) | `~/.local/share/strata/components/` | `strata launch` | **bloqueado**: driver 550 (ADR 0005) |
-| Modelo Compact v3 (~27,2 GB) | `~/.local/share/strata/Strata-data/` | `strata launch` | baixando |
+| Modelo Compact v3 (31 GB no disco) | `~/.local/share/strata/Strata-data/models/` | `strata launch` | baixado, conferido e preparado (24/12/2026) |
 | Configuração do kit | `~/.config/ia-local/ia-local.env` (600) | criado no 1º uso | criado |
 | Chave da API | `~/.config/ia-local/strata.key` (600) | criada no 1º `plano`/`iniciar` | criada |
 | Cópias dos instaladores | `~/.local/share/ia-local/instaladores/` | `scripts/instalar_strata.sh` | 0.2.41 guardado |

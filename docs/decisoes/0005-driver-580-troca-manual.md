@@ -12,7 +12,10 @@ responde "the feed has no engine for this PC".
 - Alvo: driver 580.65 ou mais novo, do repositório oficial da NVIDIA (`nvidia-open`).
 - O kit não troca o driver sozinho: `scripts/verificar.sh` acusa a falha e [DRIVER.md](../DRIVER.md)
   explica a troca e a volta atrás.
-- O modelo pode ser baixado antes da troca; o `launch` baixa e para sem motor.
+- O modelo pode ser baixado antes da troca; o `launch` baixa e para sem motor. Foi o que aconteceu em
+  24/12/2026: modelo pronto, motor ausente.
+- O `launch` sai com código 0 mesmo sem subir o servidor; por isso `./instalar.sh iniciar` confere o
+  `/health` depois e falha com a explicação.
 
 ## Alternativas consideradas
 - Motor CUDA 12 (`--cuda 12`): também exige 575.51+, então não evita a troca.

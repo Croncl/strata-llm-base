@@ -5,7 +5,7 @@ Ele roda o modelo MoE **Qwen4-35B-A3B** (Compact v3) no motor [Strata](https://g
 sempre em `127.0.0.1` e com chave de API. O servidor serve de motor para o
 [voice2prompt](https://github.com/Croncl/voice2prompt) (ditado por voz) e para agentes de código.
 
-> **Estado (24/12/2026):** Strata 0.2.41 instalado e modelo baixando nesta máquina. O motor não
+> **Estado (24/12/2026):** Strata 0.2.41 instalado e modelo baixado (31 GB) nesta máquina. O motor não
 > inicia até o driver NVIDIA ser trocado para 580.65+ ([docs/DRIVER.md](docs/DRIVER.md)). Os scripts
 > foram testados sem o motor (pré-verificação, testes automáticos, servidor falso); as medições reais
 > ainda não foram feitas. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).

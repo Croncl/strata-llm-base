@@ -34,6 +34,14 @@ case "${1:-estado}" in
     [ -z "${STRATA_TUI:-}" ] && args+=(--yes --no-tui)
     info "$b ${args[*]}"
     "$b" "${args[@]}"
+    # O launch pode sair com 0 sem subir o servidor (ex.: modelo baixado, mas sem motor para o driver).
+    for _ in $(seq 1 30); do
+      curl -fsS --max-time 5 "$STRATA_URL/health" >/dev/null 2>&1 && { ok "Respondendo em $STRATA_URL"; exit 0; }
+      sleep 2
+    done
+    falha "O Strata não está respondendo em $STRATA_URL. Veja a mensagem acima."
+    info "\"no engine for this computer\": driver antigo; rode 'strata update --check' e veja docs/DRIVER.md"
+    exit 1
     ;;
   parar) "$b" launch --stop ;;
   estado)

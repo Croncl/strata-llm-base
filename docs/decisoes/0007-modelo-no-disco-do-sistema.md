@@ -16,4 +16,6 @@ A pasta pessoal fica em ext4 no mesmo SSD NVMe, com 186 GB livres.
   um sistema de arquivos Unix; o ganho de espaço não compensa o risco.
 
 ## Consequências
-- Cerca de 27,2 GB na partição do sistema. Para mudar depois: `strata models move`.
+- 31 GB na partição do sistema (medido em 24/12/2026: o `--plan` previa 27,2 GB; o Strata também baixa o
+  leitor de imagens, 0,9 GB, mesmo com `--vision off`, e prepara os dados para o motor). Para mudar
+  depois: `strata models move`.
