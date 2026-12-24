@@ -65,6 +65,19 @@ Para usar a chave em outro programa (voice2prompt, OpenCode, curl):
 curl http://127.0.0.1:8080/v1/models -H "Authorization: Bearer $(cat ~/.config/ia-local/strata.key)"
 ```
 
+## Usar com o voice2prompt
+
+O voice2prompt fala com o Strata pela API da OpenAI (branch `strata` do voice2prompt, ADR 0010).
+Com o Strata rodando (`./instalar.sh iniciar`), no voice2prompt:
+
+```bash
+cp .env.example .env     # LLM_BASE_URL=http://127.0.0.1:8080/v1 e a chave em ~/.config/ia-local/strata.key
+docker compose up -d --build
+```
+
+Abra http://127.0.0.1:8000. O app usa a rede do host e também escuta só em `127.0.0.1`.
+Depois rode `./instalar.sh seguranca` aqui: o S1 confere as portas 8000 e 8080.
+
 ## Medir velocidade
 
 [ferramentas/medir.py](ferramentas/medir.py) funciona com qualquer servidor compatível com a API da OpenAI
