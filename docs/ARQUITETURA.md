@@ -53,6 +53,7 @@ Navegador (digitar ou falar)
 | Logs do kit | `~/.local/share/ia-local/logs/` | quem roda em segundo plano | — |
 | Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | vazio |
 | voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | integração pronta, 89 testes; não publicada |
+| Whisper `small` e `large-v3-turbo` (2,1 GB) | volume Docker `voice2prompt_models` | 1º uso do app; `large-v3-turbo` baixado à mão (revisão `0a363e91`) | os dois carregam sem internet (24/12/2026) |
 
 ## Portas e limites de confiança
 
@@ -87,3 +88,17 @@ strata launch --family qwen4-35b-a3b --model Compact --context 32k --vision off 
 ```
 
 `./instalar.sh comando` mostra a linha exata, sem executar.
+
+## Whisper e o volume do Docker
+
+O Compose dá nome ao volume pela pasta do projeto: na pasta `voice2prompt` o volume é
+`voice2prompt_models`, onde os modelos do Whisper já estão. Para subir a partir do worktree
+`voice2prompt-strata` sem baixar tudo de novo, use o mesmo nome de projeto:
+
+```bash
+docker compose -p voice2prompt up -d --build
+```
+
+Para testar o `large-v3-turbo` (plano, seção 18.3), basta `WHISPER_MODEL=large-v3-turbo` no `.env` do
+voice2prompt. Ele já está em cache. Depois de escolher, `HF_HUB_OFFLINE=1` impede novos downloads
+(plano, seção 10.4).
