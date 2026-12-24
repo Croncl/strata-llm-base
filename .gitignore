@@ -1,0 +1,28 @@
+# Cognoia local files (rebuildable cache, local trust store)
+.cognoia/structure.db
+.cognoia/structure.db-wal
+.cognoia/structure.db-shm
+.cognoia/trust.json
+.cognoia/session_state.json
+.cognoia/memory.db-wal
+.cognoia/memory.db-shm
+.cognoia/quests.db
+.cognoia/quests.db-wal
+.cognoia/quests.db-shm
+.cognoia/worktrees/
+# Cognoia: agent configs with this machine's paths (keep out of Git)
+.mcp.json
+.claude/settings.json
+.codex/config.toml
+.qwen/settings.json
+.roo/mcp.json
+
+# Kit: resultados de medição e caches locais
+resultados/
+gpu_log.csv
+__pycache__/
+*.pyc
+.ruff_cache/
+.venv/
+# Memória do Cognoia: fica local até decidir se deve ser pública
+.cognoia/memory.db

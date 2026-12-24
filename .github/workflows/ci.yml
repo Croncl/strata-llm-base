@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x instalar.sh scripts/*.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Testes da ferramenta de medição
+        run: python -m unittest discover -s tests -v
+      - name: Ajuda do instalador
+        run: ./instalar.sh ajuda
