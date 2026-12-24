@@ -52,9 +52,9 @@ local desta tabela.
 
 | Teste | Contexto | Rascunho | tok/s | VRAM pico | RAM pico | Passou? | Obs. |
 |---|---|---|---|---|---|---|---|
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
+| T1 | 32k | padrão | | | | sim | 24/12/2026 |
+| T2 | 32k | padrão | 27,2 | | | sim | 1º token em 0,81 s |
+| T3 | 32k | padrão | 27,9 | | | sim | 30,1 / 25,8 / 27,7 |
 | T4 | | | | | | | |
 | T5 | | | | | | | |
 | T6 | | | | | | | |
@@ -62,3 +62,5 @@ local desta tabela.
 | T8 | | | | | | | |
 | T9 | | | | | | | |
 | T10 | | | | | | | |
+| S1 | | | | | | sim | 8080 e o voice2prompt só em 127.0.0.1 |
+| S3 | | | | | | sim | 401 sem chave, 200 com chave |

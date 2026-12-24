@@ -1,6 +1,6 @@
 # Arquitetura
 
-Visão de como as peças se ligam nesta máquina. O porquê de cada escolha está nas
+Visão técnica de como as peças se ligam (a versão simples está no [README](../README.md)). O porquê de cada escolha está nas
 [decisões](decisoes/README.md); o plano completo, em [PLANO.md](PLANO.md).
 
 ## Visão geral
@@ -19,7 +19,7 @@ flowchart LR
     MODEL[(Qwen4-35B-A3B Compact v3<br/>+ n-gramas + MTP)]
   end
   KEY[[~/.config/ia-local/strata.key<br/>600]]
-  KIT[Kit ia_local_moe_strata<br/>instalar.sh, testes, medir.py]
+  KIT[Kit strata-llm-base<br/>instalar.sh, testes, medir.py]
 
   UI -- áudio e texto --> APP
   APP --> STT
@@ -43,16 +43,16 @@ Navegador (digitar ou falar)
 
 | Componente | Onde fica | Quem cuida | Estado (24/12/2026) |
 |---|---|---|---|
-| Kit (`instalar.sh`, `scripts/`) | este repositório | este repositório | pronto; testado sem o motor |
+| Kit (`instalar.sh`, `scripts/`) | este repositório | este repositório | pronto; T1 a T3, S1 e S3 passaram |
 | Strata Terminal 0.2.41 | `~/.local/share/strata/terminal/`, link em `~/.local/bin/strata` | `./instalar.sh strata` | instalado |
-| Motor do Strata (CUDA 13) | `~/.local/share/strata/components/` | `strata launch` | **bloqueado**: driver 550 (ADR 0005) |
+| Motor do Strata (CUDA 13) | `~/.local/share/strata/components/` | `strata launch` | 0.1.93 instalado (648 MB), com o driver 620.70.10 |
 | Modelo Compact v3 (31 GB no disco) | `~/.local/share/strata/Strata-data/models/` | `strata launch` | baixado, conferido e preparado (24/12/2026) |
 | Configuração do kit | `~/.config/ia-local/ia-local.env` (600) | criado no 1º uso | criado |
 | Chave da API | `~/.config/ia-local/strata.key` (600) | criada no 1º `plano`/`iniciar` | criada |
 | Cópias dos instaladores | `~/.local/share/ia-local/instaladores/` | `scripts/instalar_strata.sh` | 0.2.41 guardado |
 | Logs do kit | `~/.local/share/ia-local/logs/` | quem roda em segundo plano | — |
-| Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | vazio |
-| voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | integração pronta, 89 testes; não publicada |
+| Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | T2 e T3: média de 27,9 tok/s |
+| voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | rodando; rascunho gerado pelo Strata; não publicada |
 | Whisper `small` e `large-v3-turbo` (2,1 GB) | volume Docker `voice2prompt_models` | 1º uso do app; `large-v3-turbo` baixado à mão (revisão `0a363e91`) | os dois carregam sem internet (24/12/2026) |
 
 ## Portas e limites de confiança
@@ -60,12 +60,32 @@ Navegador (digitar ou falar)
 | Porta | Processo | Escuta em | Proteção |
 |---|---|---|---|
 | 8080 | Strata (API e monitor) | 127.0.0.1 | chave obrigatória (`--api-key-env`) |
-| 8000 | voice2prompt | 127.0.0.1 | `Host` e `Origin` validados, CSP, sem login (por isso só local) |
+| 8000 | voice2prompt (`PORT` no `.env`) | 127.0.0.1 | `Host` e `Origin` validados, CSP, sem login (por isso só local) |
 
 - Nada escuta em `0.0.0.0`. O teste S1 (`./instalar.sh seguranca`) confere.
 - O texto ditado ou colado é **dado**: vai ao LLM entre marcadores e volta à tela por `textContent`.
 - O modelo não tem ferramentas no ditado. O agente de código (OpenCode) fica para depois, com
   permissões fechadas (seção 10.6 do plano).
+
+## Vários projetos, um servidor
+
+Cada projeto se conecta ao mesmo Strata pela API da OpenAI ([CONECTAR.md](CONECTAR.md),
+[ADR 0009](decisoes/0009-base-compartilhada-por-varios-projetos.md)). O servidor atende um pedido por vez
+(`--parallel 1`): os outros esperam na fila.
+
+## Peças do kit
+
+```mermaid
+flowchart LR
+  I[instalar.sh<br/>menu e passos] --> V[verificar.sh<br/>confere o computador]
+  I --> S[instalar_strata.sh<br/>baixa e confere o Strata]
+  I --> C[strata.sh<br/>plano, iniciar, parar, estado]
+  I --> T[testar.sh<br/>motor e segurança]
+  V & S & C & T -. usam .-> L[lib.sh<br/>funções comuns]
+  T --> M[medir.py<br/>tokens por segundo]
+  C --> ST[(Strata)]
+  M --> ST
+```
 
 ## Fluxo de instalação
 
@@ -91,13 +111,26 @@ strata launch --family qwen4-35b-a3b --model Compact --context 32k --vision off 
 
 ## Whisper e o volume do Docker
 
-O Compose dá nome ao volume pela pasta do projeto: na pasta `voice2prompt` o volume é
-`voice2prompt_models`, onde os modelos do Whisper já estão. Para subir a partir do worktree
-`voice2prompt-strata` sem baixar tudo de novo, use o mesmo nome de projeto:
+O Compose dá nome ao projeto, ao container e à imagem pela pasta. Duas cópias do voice2prompt precisam de
+nomes de projeto **diferentes**: com o mesmo nome (`-p voice2prompt`), subir uma apaga o container e troca a
+imagem da outra. Para usar o worktree `voice2prompt-strata` ao lado da cópia da `main`, sem baixar o Whisper
+de novo, crie nele dois arquivos locais, fora do Git:
 
 ```bash
-docker compose -p voice2prompt up -d --build
+# .env
+COMPOSE_PROJECT_NAME=voice2prompt-strata
+PORT=8001
 ```
+
+```yaml
+# docker-compose.override.yml
+volumes:
+  models:
+    name: voice2prompt_models   # volume que já tem o Whisper
+    external: true
+```
+
+Depois, `docker compose up -d --build` e http://127.0.0.1:8001.
 
 Para testar o `large-v3-turbo` (plano, seção 18.3), basta `WHISPER_MODEL=large-v3-turbo` no `.env` do
 voice2prompt. Ele já está em cache. Depois de escolher, `HF_HUB_OFFLINE=1` impede novos downloads

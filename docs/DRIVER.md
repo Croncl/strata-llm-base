@@ -19,6 +19,8 @@ Em 24/12/2026 (Strata 0.2.41, motor 0.1.93) ele respondeu:
 0.1.93 linux-x86_64-cuda-cuda13 needs NVIDIA driver 580.65 or newer, this PC has 550.163.01
 ```
 
+Depois da troca, com o driver 620.70.10, o motor CUDA 13 foi instalado e iniciou.
+
 Sem o driver certo, o `strata launch` ainda baixa o modelo, mas avisa que não há motor e não inicia.
 
 ## Antes de trocar

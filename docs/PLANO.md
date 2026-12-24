@@ -5,7 +5,7 @@ origem:
   - "Plano de Instalação e Testes, versão 2"
   - "Plano Complementar: Interface e Uso (v3)"
   - "Speed Highlights (notas coladas)"
-estado: "NADA foi executado nesta máquina. Metas são guia, não garantia."
+estado: "Plano original, escrito antes da instalação. O estado atual está no README."
 idioma: pt-BR
 maquina:
   gpu: "RTX 4050 Laptop 6 GB"

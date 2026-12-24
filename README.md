@@ -1,14 +1,84 @@
-# IA local: Qwen4-35B-A3B no Strata
+# strata-llm-base
 
-Kit para instalar, iniciar e testar um LLM local num notebook com **GPU de 6 GB e 32 GB de RAM**.
-Ele roda o modelo MoE **Qwen4-35B-A3B** (Compact v3) no motor [Strata](https://github.com/Niko1221/Strata),
-sempre em `127.0.0.1` e com chave de API. O servidor serve de motor para o
-[voice2prompt](https://github.com/Croncl/voice2prompt) (ditado por voz) e para agentes de código.
+Base para rodar uma **IA de texto no seu próprio computador**, num notebook com GPU de 6 GB e 32 GB de RAM,
+e usá-la em vários projetos. O kit instala, inicia e testa o modelo **Qwen4-35B-A3B** (Compact v3) no motor
+[Strata](https://github.com/Niko1221/Strata), sempre em `127.0.0.1` e com chave de API.
 
-> **Estado (24/12/2026):** Strata 0.2.41 instalado e modelo baixado (31 GB) nesta máquina. O motor não
-> inicia até o driver NVIDIA ser trocado para 580.65+ ([docs/DRIVER.md](docs/DRIVER.md)). Os scripts
-> foram testados sem o motor (pré-verificação, testes automáticos, servidor falso); as medições reais
-> ainda não foram feitas. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+> Kit **não oficial**: não é feito nem mantido pelos autores do Strata ou do Qwen.
+
+**Estado (24/12/2026):** funcionando num notebook com RTX 4050 de 6 GB, Debian 13 e driver 620.70.10.
+Média de **27,9 tokens por segundo** (3 execuções, contexto de 32k). Passaram os testes T1 a T3, S1 e S3; os
+demais ainda não foram feitos ([docs/TESTES.md](docs/TESTES.md)).
+
+## Como funciona
+
+Tudo o que você pergunta é processado dentro do computador. A internet serve para baixar e atualizar os
+programas e o modelo.
+
+```mermaid
+flowchart TB
+  subgraph PC["🔒 SEU COMPUTADOR: perguntas e respostas ficam aqui"]
+    direction TB
+    VOCE(["👤 Você<br/>digita ou fala"])
+
+    subgraph TELAS["1. Telas e projetos"]
+      direction LR
+      CHAT["💬 Chat do Strata<br/>no navegador, porta 8080"]
+      V2P["🎙️ voice2prompt<br/>transforma fala<br/>em texto organizado"]
+      OUTROS["🧩 Seus outros projetos<br/>docs/CONECTAR.md"]
+    end
+
+    PORTA["2. 🔑 Porta de entrada<br/>127.0.0.1:8080<br/>só este computador<br/>só com a chave<br/>um pedido por vez"]
+
+    STRATA["3. ⚙️ Strata, o motor<br/>carrega o modelo<br/>e gera a resposta"]
+
+    subgraph MODELO["4. 🧠 Qwen4-35B-A3B, dividido entre as peças"]
+      direction LR
+      GPU["Placa de vídeo<br/>6 GB, rápida<br/>partes mais usadas"]
+      RAM["Memória RAM<br/>32 GB<br/>as demais partes"]
+      SSD["Disco SSD<br/>31 GB<br/>arquivos do modelo"]
+    end
+
+    KIT["🛠️ Este kit<br/>instala, inicia,<br/>testa e para"]
+  end
+
+  NET["🌐 Internet<br/>Strata e modelo"]
+
+  VOCE <--> CHAT & V2P & OUTROS
+  CHAT & OUTROS <--> PORTA
+  V2P <-->|"pergunta desce, resposta sobe"| PORTA
+  PORTA <--> STRATA
+  STRATA <--> GPU & RAM & SSD
+  KIT -->|controla| STRATA
+  NET -.->|"só para baixar e atualizar"| KIT
+
+  classDef pessoa fill:#fff3cd,stroke:#9a5f0a,color:#3a2500
+  classDef tela fill:#dbeafe,stroke:#1a6fce,color:#0d1a2e
+  classDef chave fill:#fde2dc,stroke:#b8432c,color:#3a0f06
+  classDef motor fill:#d5f5ef,stroke:#0b7a6f,color:#06302b
+  classDef peca fill:#e8e3fb,stroke:#5b3fc4,color:#1d1147
+  classDef fora fill:#eeeeee,stroke:#666666,color:#222222,stroke-dasharray:5 5
+  class VOCE pessoa
+  class CHAT,V2P,OUTROS tela
+  class PORTA chave
+  class STRATA,KIT motor
+  class GPU,RAM,SSD peca
+  class NET fora
+```
+
+**O caminho de uma pergunta:**
+
+1. Você escreve no chat, fala no voice2prompt ou usa outro projeto seu.
+2. O pedido entra pela porta 8080, que só aceita este computador e exige a chave.
+3. O Strata recebe o pedido. Se já houver outro em andamento, este espera a vez.
+4. O modelo gera a resposta, palavra por palavra. Ele é grande demais para uma placa de 6 GB, então o Strata
+   deixa as partes mais usadas na placa de vídeo e o resto na memória RAM.
+5. A resposta volta para a tela de onde saiu a pergunta.
+
+**Por que cabe:** o Qwen4-35B-A3B é um modelo MoE ("mistura de especialistas"). Ele é formado por muitos
+blocos especialistas, mas usa só alguns a cada palavra. Os outros podem esperar na RAM.
+
+Os detalhes técnicos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## O que você precisa
 
@@ -25,8 +95,8 @@ sempre em `127.0.0.1` e com chave de API. O servidor serve de motor para o
 ## Início rápido
 
 ```bash
-git clone https://github.com/SEU_USUARIO/ia_local_moe_strata.git
-cd ia_local_moe_strata
+git clone https://github.com/Croncl/strata-llm-base.git
+cd strata-llm-base
 ./instalar.sh            # menu com os passos
 ```
 
@@ -45,6 +115,13 @@ Ou passo a passo:
 ```
 
 Para parar: `./instalar.sh parar`. Para ver o estado: `./instalar.sh estado`.
+
+### Conversar com o modelo
+
+1. Abra http://127.0.0.1:8080.
+2. Mostre a chave com `cat ~/.config/ia-local/strata.key` e copie.
+3. Na página, abra **About**, cole em **API key** e clique em **Save key** (só na primeira vez).
+4. Na mesma aba dá para escolher **Português** em **Language**. Depois, volte para **Chat**.
 
 ### Por que um script e não um executável?
 
@@ -67,9 +144,16 @@ Para usar a chave em outro programa (voice2prompt, OpenCode, curl):
 curl http://127.0.0.1:8080/v1/models -H "Authorization: Bearer $(cat ~/.config/ia-local/strata.key)"
 ```
 
+## Usar nos seus projetos
+
+Qualquer programa que fale a API da OpenAI pode usar este servidor: basta o endereço
+`http://127.0.0.1:8080/v1`, o nome do modelo e a chave. Exemplos em Python, Docker e a migração do Ollama
+estão em **[docs/CONECTAR.md](docs/CONECTAR.md)**.
+
 ## Usar com o voice2prompt
 
-O voice2prompt fala com o Strata pela API da OpenAI (branch `strata` do voice2prompt, ADR 0010).
+O voice2prompt fala com o Strata pela API da OpenAI (branch `strata` do voice2prompt, ADR 0010). Em
+24/12/2026 esse branch ainda não estava publicado no GitHub.
 Com o Strata rodando (`./instalar.sh iniciar`), no voice2prompt:
 
 ```bash
@@ -114,6 +198,7 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 
 ## Documentos
 
+- [docs/CONECTAR.md](docs/CONECTAR.md): como ligar outro projeto a este servidor
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as peças se ligam, portas, onde fica cada arquivo
 - [docs/decisoes/](docs/decisoes/README.md): registros de decisão (ADR), um por escolha
 - [docs/PLANO.md](docs/PLANO.md): plano completo (decisões, hardware, segurança, testes, avaliação de modelos)
@@ -131,3 +216,8 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 | Falta de memória | `STRATA_DRAFTING=off`, `STRATA_CONTEXT=16k` ou `STRATA_EXTRA=--kv q4_0` no `ia-local.env`, depois `./instalar.sh reiniciar` |
 | Porta ocupada | `STRATA_PORT=8081` no `ia-local.env` |
 | Quero escolher pelas telas do Strata | `STRATA_TUI=1 ./instalar.sh iniciar` |
+
+## Licença
+
+[MIT](LICENSE) para o conteúdo deste repositório. O Strata e o modelo Qwen não são distribuídos aqui e têm
+licenças próprias.
