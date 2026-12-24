@@ -53,7 +53,7 @@ Navegador (digitar ou falar)
 | Logs do kit | `~/.local/share/ia-local/logs/` | quem roda em segundo plano | — |
 | Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | T2 e T3: média de 27,9 tok/s |
 | voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | rodando; rascunho gerado pelo Strata; não publicada |
-| Cline (extensão do VSCodium e do VS Code, ADR 0010) | configuração em `~/.cline/data/settings/` (600) | `./instalar.sh editor` | opcional; ver [EDITOR.md](EDITOR.md) |
+| Cline (extensão do VSCodium e do VS Code, ADR 0010) | configuração em `~/.cline/data/settings/` (600) | `bash instalar.sh editor` | opcional; ver [EDITOR.md](EDITOR.md) |
 | Whisper `small` e `large-v3-turbo` (2,1 GB) | volume Docker `voice2prompt_models` | 1º uso do app; `large-v3-turbo` baixado à mão (revisão `0a363e91`) | os dois carregam sem internet (24/12/2026) |
 | Atalhos do menu e início automático (ADR 0011) | `~/.local/share/applications/strata-llm-base-*.desktop`, `~/.config/autostart/strata-llm-base.desktop` | `bash instalar.sh atalhos`, `autoiniciar` | opcionais |
 | Cliente de exemplo | `exemplos/cliente.py` | cada projeto copia o seu | testado com o servidor real |

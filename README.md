@@ -180,13 +180,38 @@ print(LLM().perguntar("Explique o que é um modelo MoE em 2 frases."))
 
 ## Usar no VSCodium e no VS Code
 
-```bash
-bash instalar.sh editor     # com o Strata rodando
+A extensão Cline é a tela dentro do editor. Quem responde é o Qwen4, no seu computador.
+
+```mermaid
+flowchart TB
+  P1["Passo 1 ▶️ Ligue o modelo<br/>bash instalar.sh iniciar"]
+  P2["Passo 2 🧩 Configure o Cline<br/>bash instalar.sh editor"]
+  P3["Passo 3 🔄 Recarregue o editor<br/>Ctrl+Shift+P, Reload Window"]
+  P4["Passo 4 💬 Abra o Cline<br/>e mande um oi"]
+  Q{"Ele respondeu?"}
+  OK["✅ Pronto!<br/>Peça uma tarefa pequena"]
+  E1["🔌 Connection error<br/>O modelo está parado:<br/>volte ao passo 1"]
+  E2["🔑 Erro 401<br/>Falta a chave:<br/>cole em API Key"]
+
+  P1 --> P2 --> P3 --> P4 --> Q
+  Q -->|Sim| OK
+  Q -->|Não| E1 & E2
+
+  classDef passo fill:#dbeafe,stroke:#1a6fce,color:#0d1a2e
+  classDef pergunta fill:#fff3cd,stroke:#9a5f0a,color:#3a2500
+  classDef certo fill:#d5f5ef,stroke:#0b7a6f,color:#06302b
+  classDef erro fill:#fde2dc,stroke:#b8432c,color:#3a0f06
+  class P1,P2,P3,P4 passo
+  class Q pergunta
+  class OK certo
+  class E1,E2 erro
 ```
 
-Instala a extensão Cline (perguntando antes) e a configura para o Qwen4 local. Ele explica, altera e testa
-código dentro do editor, com a sua aprovação. Passo a passo, limites e cuidados em
-**[docs/EDITOR.md](docs/EDITOR.md)**.
+Os passos 2 e 3 são só na primeira vez. Nos outros dias, ligue o modelo e abra o Cline.
+
+Para ver a chave: `cat ~/.config/ia-local/strata.key`. Não a publique nem a envie a ninguém.
+
+Os campos do Cline, um por um, e os cuidados de uso estão em **[docs/EDITOR.md](docs/EDITOR.md)**.
 
 ## Usar com o voice2prompt
 
@@ -257,6 +282,8 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 | Download interrompido | rode `bash instalar.sh iniciar` de novo: o Strata continua de onde parou |
 | `strata` não encontrado | abra um novo terminal, ou use `~/.local/bin/strata` |
 | Falta de memória | `STRATA_DRAFTING=off`, `STRATA_CONTEXT=16k` ou `STRATA_EXTRA=--kv q4_0` no `ia-local.env`, depois `bash instalar.sh reiniciar` |
+| Cline: "Connection error" | o modelo está parado: `bash instalar.sh iniciar` |
+| Cline: erro 401 | falta a chave no campo **API Key**: veja [docs/EDITOR.md](docs/EDITOR.md#se-der-erro) |
 | Porta ocupada | `STRATA_PORT=8081` no `ia-local.env` |
 | Quero escolher pelas telas do Strata | `STRATA_TUI=1 bash instalar.sh iniciar` |
 

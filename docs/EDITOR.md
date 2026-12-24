@@ -4,53 +4,64 @@ A extensão [Cline](https://github.com/cline/cline) coloca o Qwen4 local dentro 
 o código, lê e altera arquivos e roda comandos, pedindo sua aprovação. Funciona igual no VSCodium e no VS Code.
 O porquê da escolha está na [ADR 0010](decisoes/0010-cline-no-vscodium-e-vscode.md).
 
-## Instalar
+## Configurar em 4 passos
 
-Com o Strata rodando (`./instalar.sh iniciar`):
+Rode os comandos na pasta deste projeto, **sem `sudo`**.
 
-```bash
-./instalar.sh editor
-```
+1. **Ligue o modelo.** Leva cerca de 1 minuto:
 
-O passo encontra o editor, pergunta antes de instalar a extensão e grava endereço, modelo, chave e contexto na
-configuração do Cline. Se o Cline já usava outro provedor, ele é mantido; para trocar, rode
-`./instalar.sh editor --substituir`.
+   ```bash
+   bash instalar.sh iniciar
+   ```
 
-Depois, no editor: **Ctrl+Shift+P**, **Reload Window**, e clique no ícone do Cline na barra lateral.
+2. **Configure o Cline.** O comando pergunta antes de instalar a extensão e preenche os campos para você:
 
-### À mão
+   ```bash
+   bash instalar.sh editor
+   ```
 
-Instale "Cline" (`saoudrizwan.claude-dev`) pela aba de extensões. Nas configurações dele:
+3. **Recarregue o editor:** aperte **Ctrl+Shift+P**, digite **Reload Window** e tecle Enter.
+4. **Teste:** clique no ícone do Cline na barra lateral e mande "oi". Se ele responder, está pronto.
 
-| Campo | Valor |
+Se o Cline já usava outro serviço, ele é mantido. Para trocar pelo modelo local, rode
+`bash instalar.sh editor --substituir` no passo 2.
+
+## Conferir ou preencher à mão
+
+No Cline, clique na engrenagem ⚙️. Os campos devem ficar assim:
+
+| Campo | O que colocar |
 |---|---|
-| API Provider | OpenAI Compatible |
+| API Provider | `OpenAI Compatible` |
 | Base URL | `http://127.0.0.1:8080/v1` |
-| API Key | resultado de `cat ~/.config/ia-local/strata.key` |
+| API Key | a sua chave (veja abaixo) |
 | Model ID | `qwen4-35b-a3b-compact` |
+| Custom Headers | nada, deixe vazio |
 | Context Window Size | `32768` |
 | Max Output Tokens | `4096` |
 | Supports Images | desligado |
 
+**Onde está a chave?** Rode o comando abaixo e copie o resultado para **API Key**. Não a publique nem a envie a ninguém.
+
+```bash
+cat ~/.config/ia-local/strata.key
+```
+
 O tamanho do contexto importa: sem ele o Cline supõe 128 mil tokens e manda mais texto do que o servidor aceita.
 
-### Se você já usa o Roo Code
+## Se der erro
 
-Também funciona pela mesma API, mas o Roo Code foi encerrado em 15/05/2026 e não recebe mais correções. Para o dia a
-dia, prefira o Cline. Nas configurações do Roo, crie um **Perfil de configuração** novo e preencha:
+| O que aparece | O que houve | O que fazer |
+|---|---|---|
+| `Connection error` | O modelo está parado, ou a Base URL está errada | Rode `bash instalar.sh iniciar` e confira a Base URL |
+| `401` | A chave falta ou está errada | Cole a chave em **API Key** e deixe **Custom Headers** vazio |
+| `Permissão negada` ao rodar `./instalar.sh` | O disco não guarda a permissão de execução (exFAT, por exemplo) | Use `bash instalar.sh`, sem `sudo` |
+| O Qwen4 não aparece no `ollama list` | É normal: ele roda no Strata, não no Ollama | Use `bash instalar.sh estado` |
 
-| Campo | Valor |
-|---|---|
-| Provedor de API | OpenAI Compatible |
-| URL Base | `http://127.0.0.1:8080/v1` |
-| Chave de API | resultado de `cat ~/.config/ia-local/strata.key` |
-| Modelo | `qwen4-35b-a3b-compact` |
-| Máximo de Tokens de Saída | `4096` |
-| Tamanho da Janela de Contexto | `32768` |
-| Suporte a Imagens | desligado |
+Depois de reiniciar o computador, o modelo fica parado. Para ele voltar sozinho: `bash instalar.sh autoiniciar`.
 
-Os nomes foram conferidos na versão 3.54.0; a ligação com o Strata não foi testada. Use um agente por vez: o servidor
-atende um pedido por vez.
+**Usava o Roo Code?** Ele foi encerrado em 15/05/2026 e não recebe mais correções. Use o Cline. Para remover o Roo:
+`codium --uninstall-extension rooveterinaryinc.roo-cline`.
 
 ## Primeiro uso
 
@@ -69,7 +80,8 @@ extensão, num projeto de dois arquivos:
 - Explicar uma função em uma frase, 7 vezes, com o raciocínio desligado: 6 certas. Na outra, o modelo respondeu
   errado **antes** de ler o arquivo e repetiu a mesma leitura até o Cline interromper.
 
-As instruções do Cline ocupam cerca de 3 mil dos 32 mil tokens. A tela da extensão ainda não foi testada.
+As instruções do Cline ocupam cerca de 3 mil dos 32 mil tokens. Na tela da extensão, no VSCodium,
+a conexão funcionou; alterar arquivos por ela ainda não foi testado.
 
 Se ele repetir o mesmo passo ou responder algo que não bate com o código, cancele, abra uma tarefa nova e ligue o
 raciocínio (*thinking*) no Cline. Confira sempre as alterações e os testes: 1 erro em 7 não é raro.

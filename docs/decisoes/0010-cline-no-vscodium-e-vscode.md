@@ -9,7 +9,7 @@ pelo Marketplace da Microsoft.
 
 ## Decisão
 - Extensão Cline (`saoudrizwan.claude-dev`), ligada à API da OpenAI do Strata.
-- Um passo opcional do kit, `./instalar.sh editor`, instala a extensão (perguntando antes) e grava a
+- Um passo opcional do kit, `bash instalar.sh editor`, instala a extensão (perguntando antes) e grava a
   configuração com `ferramentas/configurar_cline.py`.
 - O script preserva outros provedores, guarda cópia do que altera e não troca o provedor em uso sem
   `--substituir`.
@@ -25,4 +25,6 @@ pelo Marketplace da Microsoft.
 - O kit depende do formato dos arquivos do Cline (`version: 1`). Se mudar, o script para sem alterar nada, e a
   configuração à mão continua valendo.
 - A chave da API passa a existir também em `~/.cline` (permissão 600). Se trocar a chave, rode o passo de novo.
+- A configuração pode ficar sem a chave: em 24/12/2026 o `providers.json` foi regravado depois do script, sem
+  `apiKey` e com um cabeçalho extra, e o Strata respondia 401. O guia ensina a conferir os campos à mão.
 - O agente altera arquivos e roda comandos: a aprovação automática deve ficar desligada (plano, seção 10.6).

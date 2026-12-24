@@ -50,8 +50,7 @@ O Strata compilado para a 780M fica como segunda opção: é experimental e a pl
 | T8 a T10: ajuste automático, P-cores, contexto de 64k | não feitos |
 | Instalação do zero em outra máquina com RTX | não feita |
 | Atalhos do menu | arquivos validados; falta clicar neles num ambiente gráfico |
-| Tela do Cline no editor | testado só pela linha de comando |
-| Roo Code com o Strata | campos conferidos, ligação não testada |
+| Tela do Cline no editor | conexão confirmada no VSCodium em 24/12/2026; falta testar leitura e alteração de arquivos |
 | S2 e S4 a S8, V1 a V7 | manuais, em [TESTES.md](TESTES.md) |
 
 ## Regras do projeto
