@@ -13,15 +13,21 @@ args=(launch --family "$STRATA_FAMILY" --model "$STRATA_MODEL" --context "$STRAT
 # shellcheck disable=SC2206
 [ -n "$STRATA_EXTRA" ] && args+=($STRATA_EXTRA)
 
+# Todo "launch" (até o --plan) exige a variável da chave
+usar_chave() {
+  garantir_chave
+  STRATA_API_KEY=$(cat "$KEY_FILE")
+  export STRATA_API_KEY
+}
+
 case "${1:-estado}" in
   plano)
+    usar_chave
     info "Mostra arquivos, tamanhos e o que falta baixar, sem iniciar nada."
     "$b" "${args[@]}" --plan
     ;;
   iniciar | reiniciar)
-    garantir_chave
-    STRATA_API_KEY=$(cat "$KEY_FILE")
-    export STRATA_API_KEY
+    usar_chave
     [ "$1" = reiniciar ] && args+=(--restart)
     # --yes --no-tui: sem telas; baixa o que faltar, serve em segundo plano e volta ao terminal.
     # Para escolher pelas telas do Strata, rode: STRATA_TUI=1 ./instalar.sh iniciar

@@ -5,8 +5,10 @@ Ele roda o modelo MoE **Qwen4-35B-A3B** (Compact v3) no motor [Strata](https://g
 sempre em `127.0.0.1` e com chave de API. O servidor serve de motor para o
 [voice2prompt](https://github.com/Croncl/voice2prompt) (ditado por voz) e para agentes de código.
 
-> **Estado:** em construção. Os scripts foram testados sem o Strata rodando (pré-verificação, testes
-> automáticos e servidor falso). A instalação do motor e as medições reais ainda não foram feitas.
+> **Estado (24/12/2026):** Strata 0.2.41 instalado e modelo baixando nesta máquina. O motor não
+> inicia até o driver NVIDIA ser trocado para 580.65+ ([docs/DRIVER.md](docs/DRIVER.md)). Os scripts
+> foram testados sem o motor (pré-verificação, testes automáticos, servidor falso); as medições reais
+> ainda não foram feitas. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## O que você precisa
 
@@ -14,7 +16,7 @@ sempre em `127.0.0.1` e com chave de API. O servidor serve de motor para o
 |---|---|---|
 | Sistema | Linux x86-64 (feito e testado no Debian 13) | No Windows, use o instalador do próprio Strata |
 | GPU | NVIDIA RTX com 6 GB | Parte do modelo fica na RAM |
-| Driver NVIDIA | **580+** (ou 575.51+ com o motor CUDA 12) | O Debian 13 traz o 550: veja [docs/DRIVER.md](docs/DRIVER.md) |
+| Driver NVIDIA | **580.65+** (ou 575.51+ com o motor CUDA 12) | O Debian 13 traz o 550: veja [docs/DRIVER.md](docs/DRIVER.md) |
 | CPU | com AVX2, FMA e F16C | Intel de 4ª geração ou mais nova |
 | RAM | 32 GB | 16 GB abre, mas fica lento |
 | Disco | 60 GB livres em SSD | Modelo 15,3 GB + tabela de n-gramas ~11,5 GB + extras |
@@ -112,6 +114,8 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 
 ## Documentos
 
+- [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as peças se ligam, portas, onde fica cada arquivo
+- [docs/decisoes/](docs/decisoes/README.md): registros de decisão (ADR), um por escolha
 - [docs/PLANO.md](docs/PLANO.md): plano completo (decisões, hardware, segurança, testes, avaliação de modelos)
 - [docs/DRIVER.md](docs/DRIVER.md): atualizar o driver NVIDIA no Debian 13, com volta atrás
 - [docs/TESTES.md](docs/TESTES.md): roteiro dos testes manuais e tabela de resultados
@@ -121,6 +125,8 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 | Situação | O que fazer |
 |---|---|
 | `verificar` falha no driver | [docs/DRIVER.md](docs/DRIVER.md) |
+| "the feed has no engine for this PC" | driver antigo: `strata update --check` diz o mínimo; veja [docs/DRIVER.md](docs/DRIVER.md) |
+| Download interrompido | rode `./instalar.sh iniciar` de novo: o Strata continua de onde parou |
 | `strata` não encontrado | abra um novo terminal, ou use `~/.local/bin/strata` |
 | Falta de memória | `STRATA_DRAFTING=off`, `STRATA_CONTEXT=16k` ou `STRATA_EXTRA=--kv q4_0` no `ia-local.env`, depois `./instalar.sh reiniciar` |
 | Porta ocupada | `STRATA_PORT=8081` no `ia-local.env` |

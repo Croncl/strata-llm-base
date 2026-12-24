@@ -14,13 +14,13 @@ if tem nvidia-smi && linha=$(nvidia-smi --query-gpu=name,driver_version,memory.t
   gpu=$(echo "$gpu" | xargs) driver=$(echo "$driver" | xargs)
   vram=$(echo "$vram" | xargs) usada=$(echo "$usada" | xargs)
   ok "GPU: $gpu, ${vram} MiB de VRAM"
-  # CUDA 13 exige 580+; o motor CUDA 12 (--cuda 12) exige 575.51+ (docs/OLDER_GPUS.md do Strata)
-  if versao_ge "$driver" 580; then
-    ok "Driver NVIDIA $driver (CUDA 13 precisa de 580 ou mais novo)"
+  # CUDA 13 exige 580.65+ (feed assinado do Strata 0.1.93); o motor CUDA 12 (--cuda 12) exige 575.51+ (docs/OLDER_GPUS.md do Strata)
+  if versao_ge "$driver" 580.65; then
+    ok "Driver NVIDIA $driver (CUDA 13 precisa de 580.65 ou mais novo)"
   elif versao_ge "$driver" 575.51; then
-    aviso "Driver NVIDIA $driver: serve só para o motor CUDA 12 (STRATA_EXTRA=--cuda 12). O ideal é 580+"
+    aviso "Driver NVIDIA $driver: serve só para o motor CUDA 12 (STRATA_EXTRA=--cuda 12). O ideal é 580.65+"
   else
-    falha "Driver NVIDIA $driver: o Strata precisa de 580+ (ou 575.51+ com o motor CUDA 12)"
+    falha "Driver NVIDIA $driver: o Strata precisa de 580.65+ (ou 575.51+ com o motor CUDA 12)"
     info "Veja docs/DRIVER.md antes de trocar: saiba como voltar atrás."
   fi
   if [ "$vram" -lt 5500 ]; then aviso "Menos de 6 GB de VRAM: o Compact pode não abrir"; fi
