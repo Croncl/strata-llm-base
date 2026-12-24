@@ -53,6 +53,7 @@ Navegador (digitar ou falar)
 | Logs do kit | `~/.local/share/ia-local/logs/` | quem roda em segundo plano | — |
 | Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | T2 e T3: média de 27,9 tok/s |
 | voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | rodando; rascunho gerado pelo Strata; não publicada |
+| Cline (extensão do VSCodium e do VS Code, ADR 0010) | configuração em `~/.cline/data/settings/` (600) | `./instalar.sh editor` | opcional; ver [EDITOR.md](EDITOR.md) |
 | Whisper `small` e `large-v3-turbo` (2,1 GB) | volume Docker `voice2prompt_models` | 1º uso do app; `large-v3-turbo` baixado à mão (revisão `0a363e91`) | os dois carregam sem internet (24/12/2026) |
 
 ## Portas e limites de confiança
@@ -64,8 +65,8 @@ Navegador (digitar ou falar)
 
 - Nada escuta em `0.0.0.0`. O teste S1 (`./instalar.sh seguranca`) confere.
 - O texto ditado ou colado é **dado**: vai ao LLM entre marcadores e volta à tela por `textContent`.
-- O modelo não tem ferramentas no ditado. O agente de código (OpenCode) fica para depois, com
-  permissões fechadas (seção 10.6 do plano).
+- O modelo não tem ferramentas no ditado. No editor, o Cline lê e altera arquivos e roda comandos:
+  a aprovação automática deve ficar desligada (seção 10.6 do plano).
 
 ## Vários projetos, um servidor
 
@@ -81,9 +82,12 @@ flowchart LR
   I --> S[instalar_strata.sh<br/>baixa e confere o Strata]
   I --> C[strata.sh<br/>plano, iniciar, parar, estado]
   I --> T[testar.sh<br/>motor e segurança]
-  V & S & C & T -. usam .-> L[lib.sh<br/>funções comuns]
+  I --> E[editor.sh<br/>VSCodium e VS Code]
+  V & S & C & T & E -. usam .-> L[lib.sh<br/>funções comuns]
   T --> M[medir.py<br/>tokens por segundo]
+  E --> CC[configurar_cline.py<br/>extensão Cline]
   C --> ST[(Strata)]
+  CC --> ST
   M --> ST
 ```
 

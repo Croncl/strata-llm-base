@@ -14,3 +14,4 @@ uma ADR nova que **substitui** a antiga e marque a antiga como `Substituída por
 | [0007](0007-modelo-no-disco-do-sistema.md) | Arquivos do modelo na pasta padrão do Strata, fora do disco exFAT | Aceita |
 | [0008](0008-voice2prompt-pela-api-openai.md) | voice2prompt fala com o Strata pela API da OpenAI | Aceita |
 | [0009](0009-base-compartilhada-por-varios-projetos.md) | Kit como base compartilhada: um servidor, vários projetos | Aceita |
+| [0010](0010-cline-no-vscodium-e-vscode.md) | Cline como integração com o VSCodium e o VS Code | Aceita |

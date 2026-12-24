@@ -24,6 +24,7 @@ flowchart TB
     subgraph TELAS["1. Telas e projetos"]
       direction LR
       CHAT["💬 Chat do Strata<br/>no navegador, porta 8080"]
+      EDITOR["🧑‍💻 VSCodium ou VS Code<br/>com a extensão Cline"]
       V2P["🎙️ voice2prompt<br/>transforma fala<br/>em texto organizado"]
       OUTROS["🧩 Seus outros projetos<br/>docs/CONECTAR.md"]
     end
@@ -44,8 +45,8 @@ flowchart TB
 
   NET["🌐 Internet<br/>Strata e modelo"]
 
-  VOCE <--> CHAT & V2P & OUTROS
-  CHAT & OUTROS <--> PORTA
+  VOCE <--> CHAT & EDITOR & V2P & OUTROS
+  CHAT & EDITOR & OUTROS <--> PORTA
   V2P <-->|"pergunta desce, resposta sobe"| PORTA
   PORTA <--> STRATA
   STRATA <--> GPU & RAM & SSD
@@ -59,7 +60,7 @@ flowchart TB
   classDef peca fill:#e8e3fb,stroke:#5b3fc4,color:#1d1147
   classDef fora fill:#eeeeee,stroke:#666666,color:#222222,stroke-dasharray:5 5
   class VOCE pessoa
-  class CHAT,V2P,OUTROS tela
+  class CHAT,EDITOR,V2P,OUTROS tela
   class PORTA chave
   class STRATA,KIT motor
   class GPU,RAM,SSD peca
@@ -68,7 +69,7 @@ flowchart TB
 
 **O caminho de uma pergunta:**
 
-1. Você escreve no chat, fala no voice2prompt ou usa outro projeto seu.
+1. Você escreve no chat ou no editor de código, fala no voice2prompt ou usa outro projeto seu.
 2. O pedido entra pela porta 8080, que só aceita este computador e exige a chave.
 3. O Strata recebe o pedido. Se já houver outro em andamento, este espera a vez.
 4. O modelo gera a resposta, palavra por palavra. Ele é grande demais para uma placa de 6 GB, então o Strata
@@ -150,6 +151,16 @@ Qualquer programa que fale a API da OpenAI pode usar este servidor: basta o ende
 `http://127.0.0.1:8080/v1`, o nome do modelo e a chave. Exemplos em Python, Docker e a migração do Ollama
 estão em **[docs/CONECTAR.md](docs/CONECTAR.md)**.
 
+## Usar no VSCodium e no VS Code
+
+```bash
+./instalar.sh editor     # com o Strata rodando
+```
+
+Instala a extensão Cline (perguntando antes) e a configura para o Qwen4 local. Ele explica, altera e testa
+código dentro do editor, com a sua aprovação. Passo a passo, limites e cuidados em
+**[docs/EDITOR.md](docs/EDITOR.md)**.
+
 ## Usar com o voice2prompt
 
 O voice2prompt fala com o Strata pela API da OpenAI (branch `strata` do voice2prompt, ADR 0010). Em
@@ -199,6 +210,8 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 ## Documentos
 
 - [docs/CONECTAR.md](docs/CONECTAR.md): como ligar outro projeto a este servidor
+- [docs/EDITOR.md](docs/EDITOR.md): usar no VSCodium e no VS Code
+- [docs/IDEIAS.md](docs/IDEIAS.md): o que construir em volta do modelo: arquivos grandes, busca, grafo, memória
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as peças se ligam, portas, onde fica cada arquivo
 - [docs/decisoes/](docs/decisoes/README.md): registros de decisão (ADR), um por escolha
 - [docs/PLANO.md](docs/PLANO.md): plano completo (decisões, hardware, segurança, testes, avaliação de modelos)

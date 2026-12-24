@@ -107,6 +107,10 @@ secrets:
 - **Não chame o LLM direto do navegador.** A chave ficaria exposta na página. Passe pelo seu servidor.
 - **O Strata pode estar desligado.** `GET http://127.0.0.1:8080/health` responde quando ele está pronto.
 
+## Ir além de perguntas soltas
+
+Arquivos maiores que o contexto, busca em documentos, memória e ferramentas: veja [IDEIAS.md](IDEIAS.md).
+
 ## Exemplo completo
 
 O [voice2prompt](https://github.com/Croncl/voice2prompt) foi adaptado seguindo este guia: configuração por
