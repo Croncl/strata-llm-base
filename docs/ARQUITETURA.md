@@ -52,7 +52,7 @@ Navegador (digitar ou falar)
 | Cópias dos instaladores | `~/.local/share/ia-local/instaladores/` | `scripts/instalar_strata.sh` | 0.2.41 guardado |
 | Logs do kit | `~/.local/share/ia-local/logs/` | quem roda em segundo plano | — |
 | Medições | `resultados/medicoes.csv` (fora do Git) | `ferramentas/medir.py` | vazio |
-| voice2prompt | repositório próprio, branch `strata` | `docker compose` | integração pronta; não publicada |
+| voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | integração pronta, 89 testes; não publicada |
 
 ## Portas e limites de confiança
 
