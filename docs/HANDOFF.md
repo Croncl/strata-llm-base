@@ -1,6 +1,6 @@
 # Handoff: onde parou e como continuar
 
-Atualizado em 24/12/2026. Leia este arquivo primeiro ao abrir o projeto em outra máquina ou sessão.
+Atualizado em 26/12/2026. Leia este arquivo primeiro ao abrir o projeto em outra máquina ou sessão.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 - Guia e cliente em Python para outros projetos: [CONECTAR.md](CONECTAR.md) e `exemplos/cliente.py`.
 - VSCodium e VS Code pela extensão Cline: [EDITOR.md](EDITOR.md).
 - Atalhos no menu e início automático opcional.
-- Ícone na área de trabalho com janela para iniciar e encerrar (ADR 0013).
+- Ícone na área de trabalho com janela para iniciar e encerrar (ADR 0013): [PAINEL.md](PAINEL.md).
 - Ideias para arquivos grandes, busca, grafo, Cognoia e Lapida: [IDEIAS.md](IDEIAS.md).
 
 ## O que aprendemos medindo
@@ -51,6 +51,7 @@ O Strata compilado para a 780M fica como segunda opção: é experimental e a pl
 | T8 a T10: ajuste automático, P-cores, contexto de 64k | não feitos |
 | Instalação do zero em outra máquina com RTX | não feita |
 | Atalhos do menu | arquivos validados; falta clicar neles num ambiente gráfico |
+| Painel | falta clicar em iniciar e encerrar com o modelo real, e testar em KDE e GNOME |
 | Tela do Cline no editor | conexão confirmada no VSCodium em 24/12/2026; falta testar leitura e alteração de arquivos |
 | S2 e S4 a S8, V1 a V7 | manuais, em [TESTES.md](TESTES.md) |
 

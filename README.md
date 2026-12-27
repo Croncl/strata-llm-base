@@ -113,6 +113,8 @@ para, avisa e continua na próxima vez ([docs/DRIVER.md](docs/DRIVER.md)).
 
 ### Ícone na área de trabalho
 
+<img src="docs/img/painel-escuro.png" alt="Janela IA local com o modelo ligado e os botões iniciar, abrir chat e encerrar" width="300">
+
 ```bash
 bash instalar.sh atalhos area   # cria só o ícone "IA local" na área de trabalho
 ```
@@ -122,7 +124,7 @@ Um clique duplo abre uma janela que mostra se o modelo está ligado, com os bot�
 o ícone é gerado com o caminho daquela máquina, por isso não adianta copiar o arquivo de um computador para outro.
 
 A janela usa o `tkinter` do Python (no Debian: `sudo apt install python3-tk`). Em alguns ambientes (GNOME), é preciso
-clicar no ícone com o botão direito e escolher **Permitir execução**.
+clicar no ícone com o botão direito e escolher **Permitir execução**. Detalhes em [docs/PAINEL.md](docs/PAINEL.md).
 
 ### No dia a dia
 
@@ -280,6 +282,7 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 - [docs/CONECTAR.md](docs/CONECTAR.md): como ligar outro projeto a este servidor
 - [docs/PLACAS.md](docs/PLACAS.md): em que placas de vídeo funciona, e o caso da Radeon 780M
 - [docs/EDITOR.md](docs/EDITOR.md): usar no VSCodium e no VS Code
+- [docs/PAINEL.md](docs/PAINEL.md): ícone na área de trabalho para iniciar e encerrar
 - [docs/IDEIAS.md](docs/IDEIAS.md): o que construir em volta do modelo: arquivos grandes, busca, grafo, memória
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as peças se ligam, portas, onde fica cada arquivo
 - [docs/decisoes/](docs/decisoes/README.md): registros de decisão (ADR), um por escolha
