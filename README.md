@@ -105,16 +105,30 @@ bash instalar.sh tudo
 ```
 
 O `tudo` confere o computador, instala o Strata, baixa o modelo (cerca de 30 GB), inicia, testa e oferece criar ícones
-no menu. Ele pergunta antes de executar o instalador do Strata e antes de baixar o modelo. Se parar no meio, rode de
+na área de trabalho e no menu. Ele pergunta antes de executar o instalador do Strata e antes de baixar o modelo. Se parar no meio, rode de
 novo: o que já está pronto é pulado.
 
 O driver da NVIDIA fica por sua conta, porque a troca exige senha de administrador e reinício. Se faltar, o `tudo`
 para, avisa e continua na próxima vez ([docs/DRIVER.md](docs/DRIVER.md)).
 
+### Ícone na área de trabalho
+
+```bash
+bash instalar.sh atalhos area   # cria só o ícone "IA local" na área de trabalho
+```
+
+Um clique duplo abre uma janela que mostra se o modelo está ligado, com os botões **Iniciar modelo**, **Abrir chat** e
+**Encerrar modelo**. Fechar a janela não encerra o modelo. Em outra máquina, rode o mesmo comando depois de instalar:
+o ícone é gerado com o caminho daquela máquina, por isso não adianta copiar o arquivo de um computador para outro.
+
+A janela usa o `tkinter` do Python (no Debian: `sudo apt install python3-tk`). Em alguns ambientes (GNOME), é preciso
+clicar no ícone com o botão direito e escolher **Permitir execução**.
+
 ### No dia a dia
 
 | Quero | Comando | Ou no menu |
 |---|---|---|
+| Janela com iniciar, encerrar e chat | `bash instalar.sh painel` | IA local: painel |
 | Abrir o chat | | IA local: chat |
 | Iniciar o modelo | `bash instalar.sh iniciar` | IA local: iniciar |
 | Parar e liberar a placa de vídeo | `bash instalar.sh parar` | IA local: parar |

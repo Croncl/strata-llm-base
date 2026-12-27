@@ -55,7 +55,7 @@ Navegador (digitar ou falar)
 | voice2prompt | `~/Documentos/Projetos/voice2prompt-strata` (branch `strata`, ADR 0008) | `docker compose` | rodando; rascunho gerado pelo Strata; não publicada |
 | Cline (extensão do VSCodium e do VS Code, ADR 0010) | configuração em `~/.cline/data/settings/` (600) | `bash instalar.sh editor` | opcional; ver [EDITOR.md](EDITOR.md) |
 | Whisper `small` e `large-v3-turbo` (2,1 GB) | volume Docker `voice2prompt_models` | 1º uso do app; `large-v3-turbo` baixado à mão (revisão `0a363e91`) | os dois carregam sem internet (24/12/2026) |
-| Atalhos do menu e início automático (ADR 0011) | `~/.local/share/applications/strata-llm-base-*.desktop`, `~/.config/autostart/strata-llm-base.desktop` | `bash instalar.sh atalhos`, `autoiniciar` | opcionais |
+| Atalhos, painel e início automático (ADRs 0011 e 0013) | `strata-llm-base.desktop` na área de trabalho, `~/.local/share/applications/strata-llm-base-*.desktop`, `~/.config/autostart/strata-llm-base.desktop` | `bash instalar.sh atalhos`, `autoiniciar` | opcionais |
 | Cliente de exemplo | `exemplos/cliente.py` | cada projeto copia o seu | testado com o servidor real |
 
 ## Portas e limites de confiança
@@ -85,7 +85,8 @@ flowchart LR
   I --> C[strata.sh<br/>plano, iniciar, parar, estado]
   I --> T[testar.sh<br/>motor e segurança]
   I --> E[editor.sh<br/>VSCodium e VS Code]
-  I --> A[atalhos.sh<br/>menu e início automático]
+  I --> A[atalhos.sh<br/>menu, área de trabalho e início automático]
+  A --> P[ferramentas/painel.py<br/>janela iniciar e encerrar]
   I --> X[tudo.sh<br/>chama os passos na ordem]
   A --> C
   V & S & C & T & E & A & X -. usam .-> L[lib.sh<br/>funções comuns]

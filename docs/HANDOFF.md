@@ -14,6 +14,7 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 - Guia e cliente em Python para outros projetos: [CONECTAR.md](CONECTAR.md) e `exemplos/cliente.py`.
 - VSCodium e VS Code pela extensão Cline: [EDITOR.md](EDITOR.md).
 - Atalhos no menu e início automático opcional.
+- Ícone na área de trabalho com janela para iniciar e encerrar (ADR 0013).
 - Ideias para arquivos grandes, busca, grafo, Cognoia e Lapida: [IDEIAS.md](IDEIAS.md).
 
 ## O que aprendemos medindo

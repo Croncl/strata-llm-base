@@ -18,7 +18,8 @@ Passos, na ordem:
   iniciar       inicia o Strata em 127.0.0.1, com chave de API
   testar        testes T1 a T3 (servidor, primeira resposta, velocidade)
   seguranca     testes S1 e S3 (portas locais, API exige chave)
-  atalhos       cria ícones no menu: chat, iniciar e parar (desfazer: atalhos remover)
+  atalhos       cria ícones no menu e na área de trabalho (desfazer: atalhos remover)
+  painel        abre a janela para iniciar, encerrar e abrir o chat
   autoiniciar   inicia o modelo ao entrar na sessão (desfazer: nao-autoiniciar)
   editor        liga o VSCodium ou o VS Code ao Strata, pela extensão Cline (opcional)
 
@@ -34,7 +35,7 @@ EOF
 menu() {
   echo "Kit IA local: Qwen4-35B-A3B no Strata"
   PS3="Escolha o número do passo (Ctrl+D sai): "
-  select passo in tudo verificar strata plano iniciar testar seguranca atalhos editor estado parar ajuda; do
+  select passo in tudo verificar strata plano iniciar testar seguranca atalhos painel editor estado parar ajuda; do
     [ -n "${passo:-}" ] && { executar "$passo" || true; echo; }
   done
 }
@@ -49,6 +50,7 @@ executar() {
     gpu-log) bash "$D/testar.sh" gpu-log ;;
     tudo) bash "$D/tudo.sh" ;;
     atalhos) bash "$D/atalhos.sh" "${2:-criar}" ;;
+    painel) bash "$D/atalhos.sh" painel ;;
     autoiniciar | nao-autoiniciar) bash "$D/atalhos.sh" "$1" ;;
     editor) bash "$D/editor.sh" "${@:2}" ;;
     ajuda | -h | --help) ajuda ;;

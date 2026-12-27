@@ -17,3 +17,4 @@ uma ADR nova que **substitui** a antiga e marque a antiga como `Substituída por
 | [0010](0010-cline-no-vscodium-e-vscode.md) | Cline como integração com o VSCodium e o VS Code | Aceita |
 | [0011](0011-instalador-unico-e-atalhos.md) | Um comando para tudo, atalhos no menu e início automático opcional | Aceita |
 | [0012](0012-so-nvidia-rtx.md) | O kit atende só NVIDIA RTX | Aceita |
+| [0013](0013-painel-na-area-de-trabalho.md) | Ícone na área de trabalho com janela em tkinter | Aceita |

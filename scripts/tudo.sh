@@ -32,8 +32,8 @@ titulo "Passo 4 de 5: testes"
 bash "$S/testar.sh" motor
 bash "$S/testar.sh" seguranca
 
-titulo "Passo 5 de 5: atalhos no menu"
-if confirmar "Criar atalhos no menu para abrir o chat, iniciar e parar?"; then bash "$S/atalhos.sh" criar
+titulo "Passo 5 de 5: atalhos"
+if confirmar "Criar o ícone na área de trabalho e os atalhos no menu?"; then bash "$S/atalhos.sh" criar
 else info "Para criar depois: bash instalar.sh atalhos"
 fi
 
