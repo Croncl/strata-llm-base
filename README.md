@@ -118,7 +118,7 @@ bash instalar.sh atalhos area   # cria só o ícone "IA local" na área de traba
 ```
 
 Um clique duplo abre uma janela que mostra se o modelo está ligado, com os botões **Iniciar modelo**, **Abrir chat** e
-**Encerrar modelo**. Fechar a janela não encerra o modelo. Em outra máquina, rode o mesmo comando depois de instalar:
+**Encerrar modelo**. A janela usa as cores do tema do sistema (claro ou escuro). Fechar a janela não encerra o modelo. Em outra máquina, rode o mesmo comando depois de instalar:
 o ícone é gerado com o caminho daquela máquina, por isso não adianta copiar o arquivo de um computador para outro.
 
 A janela usa o `tkinter` do Python (no Debian: `sudo apt install python3-tk`). Em alguns ambientes (GNOME), é preciso

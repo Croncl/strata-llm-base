@@ -9,6 +9,7 @@ Os atalhos da ADR 0011 ficam no menu, um por ação, e não mostram se o modelo 
 
 ## Decisão
 - `ferramentas/painel.py`: janela em `tkinter` com o estado do modelo e os botões iniciar, abrir chat e encerrar.
+- As cores vêm do tema do usuário (paleta do LXQt ou do KDE); sem paleta, claro ou escuro conforme o GNOME/GTK.
 - Os botões chamam `scripts/atalhos.sh`: a lógica continua num lugar só.
 - O arquivo `.desktop` não é versionado; `bash instalar.sh atalhos area` o gera com o caminho de cada máquina.
 

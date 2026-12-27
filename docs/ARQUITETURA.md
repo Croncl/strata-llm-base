@@ -86,7 +86,7 @@ flowchart LR
   I --> T[testar.sh<br/>motor e segurança]
   I --> E[editor.sh<br/>VSCodium e VS Code]
   I --> A[atalhos.sh<br/>menu, área de trabalho e início automático]
-  A --> P[ferramentas/painel.py<br/>janela iniciar e encerrar]
+  A --> P[ferramentas/painel.py<br/>janela iniciar e encerrar,<br/>cores do tema do sistema]
   I --> X[tudo.sh<br/>chama os passos na ordem]
   A --> C
   V & S & C & T & E & A & X -. usam .-> L[lib.sh<br/>funções comuns]
