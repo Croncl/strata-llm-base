@@ -1,6 +1,6 @@
 # Handoff: onde parou e como continuar
 
-Atualizado em 26/12/2026. Leia este arquivo primeiro ao abrir o projeto em outra máquina ou sessão.
+Atualizado em 28/12/2026. Leia este arquivo primeiro ao abrir o projeto em outra máquina ou sessão.
 
 ## Objetivo
 
@@ -15,6 +15,7 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 - VSCodium e VS Code pela extensão Cline: [EDITOR.md](EDITOR.md).
 - Atalhos no menu e início automático opcional.
 - Ícone na área de trabalho com janela para iniciar e encerrar (ADR 0013): [PAINEL.md](PAINEL.md).
+- Diagnóstico (`bash instalar.sh diagnostico`, ADR 0014) e comparativo de motores: [COMPARATIVO.md](COMPARATIVO.md).
 - Ideias para arquivos grandes, busca, grafo, Cognoia e Lapida: [IDEIAS.md](IDEIAS.md).
 
 ## O que aprendemos medindo
@@ -28,19 +29,15 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 
 ## Próximo passo combinado: máquina com Radeon 780M
 
-Linux, 32 GB de RAM, sem NVIDIA. O kit não a atende (o `verificar` para e explica). O plano é testar **nela**:
+Ryzen 7 255, Linux, 32 GB de RAM, SSD NVMe, sem NVIDIA. O kit não a instala (o `verificar` para e explica). O plano é
+testar **nela**, seguindo [COMPARATIVO.md](COMPARATIVO.md):
 
-1. Clonar este repositório e ler [PLACAS.md](PLACAS.md), seção "Ponto de partida".
-2. Anotar: distribuição e kernel, `free -h`, espaço em disco, `lspci | grep -i vga`, `vulkaninfo --summary`.
-3. Rodar o llama.cpp com Vulkan, em `127.0.0.1` e com chave, começando por um modelo menor (3 bits ou IQ4_XS) e
-   contexto de 16 mil tokens.
-4. Medir: `python3 ferramentas/medir.py --url http://127.0.0.1:PORTA/v1 --key-file ARQUIVO --runs 3 --show`.
-5. Conferir `exemplos/cliente.py` com `LLM_BASE_URL` e `LLM_API_KEY_FILE` apontando para esse servidor, inclusive a
-   resposta em JSON.
-6. Se funcionar bem, decidir se o kit passa a instalar o llama.cpp em máquinas AMD. Isso substitui a
+1. Clonar este repositório e rodar `bash instalar.sh diagnostico`. Guardar a saída.
+2. Etapa 1: llama.cpp com Vulkan e `UD-IQ3_XXS`. Etapa 2, só se precisar: aumentar a memória da placa. Etapa 3, opcional:
+   Strata compilado.
+3. Conferir `exemplos/cliente.py` contra esse servidor, inclusive a resposta em JSON.
+4. Se funcionar bem, decidir se o kit passa a instalar o llama.cpp em máquinas AMD. Isso substitui a
    [ADR 0012](decisoes/0012-so-nvidia-rtx.md) por uma nova.
-
-O Strata compilado para a 780M fica como segunda opção: é experimental e a placa pode reiniciar durante o uso.
 
 ## Outras pendências
 
@@ -65,4 +62,4 @@ O Strata compilado para a 780M fica como segunda opção: é experimental e a pl
 
 ## Para retomar com o Claude Code
 
-Abra a pasta clonada e escreva: "Leia docs/HANDOFF.md e docs/PLACAS.md e vamos testar nesta máquina com a 780M".
+Abra a pasta clonada e escreva: "Leia docs/HANDOFF.md e docs/PLACAS.md e vamos seguir o COMPARATIVO.md nesta máquina com a 780M".

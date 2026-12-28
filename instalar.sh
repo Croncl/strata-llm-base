@@ -12,6 +12,7 @@ Para fazer tudo de uma vez:
   tudo          confere, instala, baixa, inicia, testa e cria atalhos (pode repetir)
 
 Passos, na ordem:
+  diagnostico   olha este computador e diz a melhor forma de rodar o modelo (não muda nada)
   verificar     confere GPU, driver, CPU, RAM, disco e programas (não muda nada)
   strata        instala o Strata pela forma segura (baixa, confere sha256, mostra, pergunta)
   plano         mostra o que o Strata vai baixar, sem iniciar (--plan)
@@ -35,13 +36,14 @@ EOF
 menu() {
   echo "Kit IA local: Qwen4-35B-A3B no Strata"
   PS3="Escolha o número do passo (Ctrl+D sai): "
-  select passo in tudo verificar strata plano iniciar testar seguranca atalhos painel editor estado parar ajuda; do
+  select passo in diagnostico tudo verificar strata plano iniciar testar seguranca atalhos painel editor estado parar ajuda; do
     [ -n "${passo:-}" ] && { executar "$passo" || true; echo; }
   done
 }
 
 executar() {
   case "$1" in
+    diagnostico) python3 "$D/../ferramentas/diagnostico.py" "${@:2}" ;;
     verificar) bash "$D/verificar.sh" "${@:2}" ;;
     strata) bash "$D/instalar_strata.sh" ;;
     plano | iniciar | reiniciar | parar | estado | chave | comando) bash "$D/strata.sh" "$1" ;;

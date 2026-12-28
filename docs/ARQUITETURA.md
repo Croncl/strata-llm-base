@@ -81,6 +81,7 @@ Cada projeto se conecta ao mesmo Strata pela API da OpenAI ([CONECTAR.md](CONECT
 ```mermaid
 flowchart LR
   I[instalar.sh<br/>menu e passos] --> V[verificar.sh<br/>confere o computador]
+  I --> D[ferramentas/diagnostico.py<br/>recomenda o motor,<br/>só lê]
   I --> S[instalar_strata.sh<br/>baixa e confere o Strata]
   I --> C[strata.sh<br/>plano, iniciar, parar, estado]
   I --> T[testar.sh<br/>motor e segurança]

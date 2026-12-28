@@ -244,6 +244,15 @@ Abra http://127.0.0.1:8000. O app usa a rede do host e também escuta só em `12
 Depois rode `bash instalar.sh seguranca` aqui: o S1 confere a porta do Strata e as portas listadas em
 `PORTAS_APPS` no `ia-local.env`.
 
+## Que motor usar em outro computador
+
+```bash
+bash instalar.sh diagnostico
+```
+
+Olha o processador, a memória e a placa e diz o melhor caminho, inclusive em máquinas sem NVIDIA. Não muda nada. O
+comparativo dos motores e o plano para a Radeon 780M estão em **[docs/COMPARATIVO.md](docs/COMPARATIVO.md)**.
+
 ## Medir velocidade
 
 [ferramentas/medir.py](ferramentas/medir.py) funciona com qualquer servidor compatível com a API da OpenAI
@@ -281,6 +290,7 @@ python3 ferramentas/medir.py --key-file ~/.config/ia-local/strata.key --runs 3 \
 - [docs/HANDOFF.md](docs/HANDOFF.md): onde o projeto parou e como continuar
 - [docs/CONECTAR.md](docs/CONECTAR.md): como ligar outro projeto a este servidor
 - [docs/PLACAS.md](docs/PLACAS.md): em que placas de vídeo funciona, e o caso da Radeon 780M
+- [docs/COMPARATIVO.md](docs/COMPARATIVO.md): que motor usar em cada computador, e o plano para a 780M
 - [docs/EDITOR.md](docs/EDITOR.md): usar no VSCodium e no VS Code
 - [docs/PAINEL.md](docs/PAINEL.md): ícone na área de trabalho para iniciar e encerrar
 - [docs/IDEIAS.md](docs/IDEIAS.md): o que construir em volta do modelo: arquivos grandes, busca, grafo, memória

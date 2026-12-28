@@ -42,6 +42,7 @@ else
   outras=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' | cut -d' ' -f2- | paste -sd';' - || true)
   [ -n "$outras" ] && info "Placas encontradas: $outras"
   info "Este kit só foi feito para NVIDIA RTX. Para AMD Radeon, veja docs/PLACAS.md"
+  info "Para saber o melhor caminho neste computador: bash instalar.sh diagnostico"
 fi
 
 titulo "CPU"

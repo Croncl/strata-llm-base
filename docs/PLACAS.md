@@ -33,6 +33,9 @@ importa mais do que a placa.
 
 ### Ponto de partida para uma máquina com 780M, Linux e 32 GB
 
+O plano completo, com comandos, está em [COMPARATIVO.md](COMPARATIVO.md), de 28/12/2026. Ele traz também um relato com
+780M e 32 GB que não existia quando esta página foi escrita.
+
 **Ainda não testado por nós.** O caminho sugerido é o llama.cpp com Vulkan, que dispensa compilar o Strata e o ROCm:
 
 | Relato publicado | Configuração | Geração |
