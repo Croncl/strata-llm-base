@@ -70,7 +70,7 @@ ESCURO = {"fundo": "#2b2d31", "texto": "#f1f2f4", "destaque": "#4a78d6", "sobre_
 def misturar(cor: str, outra: str, parte: float) -> str:
     """Mistura duas cores #rrggbb; parte=0 devolve a primeira."""
     a, b = (bytes.fromhex(c[1:]) for c in (cor, outra))
-    return "#" + bytes(round(x + (y - x) * parte) for x, y in zip(a, b)).hex()
+    return "#" + bytes(round(x + (y - x) * parte) for x, y in zip(a, b, strict=True)).hex()
 
 
 def luz(cor: str) -> float:
@@ -126,7 +126,7 @@ def cores_do_sistema(config: Path | None = None) -> dict[str, str]:
     ):
         cores = [hexa(ini.get(secao, chave, fallback=None)) for secao, chave in campos]
         if all(cores):
-            return dict(zip(CLARO, cores))
+            return dict(zip(CLARO, cores, strict=True))
     return dict(ESCURO if prefere_escuro(config) else CLARO)
 
 
@@ -140,7 +140,9 @@ def main(url: str, pasta: str) -> None:
     cartao = misturar(fundo, "#ffffff", 0.06 if escuro else 0.7)
     borda = misturar(fundo, texto, 0.18)
     apagado = misturar(texto, fundo, 0.35)
-    verde, amarelo, vermelho = ("#4cc38a", "#f0b429", "#ff7b72") if escuro else ("#1a7f4b", "#9a6700", "#c4322b")
+    verde, amarelo, vermelho = (
+        ("#4cc38a", "#f0b429", "#ff7b72") if escuro else ("#1a7f4b", "#9a6700", "#c4322b")
+    )
 
     janela = tk.Tk(className="ia-local")
     janela.title("IA local")
@@ -171,7 +173,9 @@ def main(url: str, pasta: str) -> None:
     ponto = bolinha.create_oval(1, 1, 13, 13, fill=apagado, outline="")
     estado = tk.StringVar(value="Verificando...")
     detalhe = tk.StringVar(value=url.removeprefix("http://"))
-    rotulo(painel_estado, 12, "bold", textvariable=estado, anchor="w", width=24).grid(row=0, column=1, sticky="w")
+    rotulo(painel_estado, 12, "bold", textvariable=estado, anchor="w", width=24).grid(
+        row=0, column=1, sticky="w"
+    )
     rotulo(painel_estado, 9, cor=apagado, textvariable=detalhe).grid(row=1, column=1, sticky="w")
 
     estilo = ttk.Style(janela)
@@ -255,7 +259,10 @@ def main(url: str, pasta: str) -> None:
         detalhe.set(url.removeprefix("http://"))
         atualizar_botoes()
         if codigo != 0:
-            messagebox.showerror("IA local", f"Não deu certo.\n\n{fim_do_log(LOG)}\n\nRegistro completo: {LOG}")
+            messagebox.showerror(
+                "IA local",
+                f"Não deu certo.\n\n{fim_do_log(LOG)}\n\nRegistro completo: {LOG}",
+            )
 
     neutro = misturar(fundo, texto, 0.09)
     botoes = {
@@ -411,7 +418,10 @@ def main(url: str, pasta: str) -> None:
         if resposta:
             ligado = resposta.pop()
             if processo is None:
-                mostrar_estado("Modelo ligado" if ligado else "Modelo desligado", verde if ligado else apagado)
+                mostrar_estado(
+                    "Modelo ligado" if ligado else "Modelo desligado",
+                    verde if ligado else apagado,
+                )
                 atualizar_botoes()
             proxima = 3000
         else:
