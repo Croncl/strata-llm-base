@@ -1,6 +1,6 @@
 # 0012 — O kit atende só NVIDIA RTX
 
-- **Status:** Aceita
+- **Status:** Substituída pela [0016](0016-escolha-do-modelo-pela-maquina.md)
 - **Data:** 2026-12-24
 
 ## Contexto

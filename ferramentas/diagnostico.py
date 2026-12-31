@@ -22,10 +22,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-# Tamanho (GiB) da parte do modelo que fica na memória, por compactação (unsloth/Qwen4-35B-A3B-GGUF).
-# A tabela de n-gramas (10,73 GiB) fica no SSD e não entra nesta conta.
-NUCLEO = {"UD-Q4_K_XL": 23.0, "UD-IQ3_XXS": 16.0, "UD-IQ2_XS": 12.1, "UD-IQ1_M": 10.1}
-TABELA = 10.7
+import catalogo
 
 # Ryzen 7040 e 8040 (780M, 760M e 740M), para quando o kernel não informa a arquitetura
 APU_GFX1103 = {"0x15bf", "0x15c8", "0x1900", "0x1901"}
@@ -172,14 +169,6 @@ def coletar(sys_dir: Path = Path("/sys"), proc_dir: Path = Path("/proc")) -> Maq
     )
 
 
-def compactacao(memoria_gib: float) -> str:
-    """Compactação sugerida pelo total de memória física. Vazio: não cabe com folga."""
-    for minimo, nome in ((44, "UD-Q4_K_XL"), (28, "UD-IQ3_XXS"), (20, "UD-IQ2_XS"), (15, "UD-IQ1_M")):
-        if memoria_gib >= minimo:
-            return nome
-    return ""
-
-
 def _versao(texto: str) -> tuple[int, ...]:
     return tuple(int(p) for p in texto.split(".") if p.isdigit())
 
@@ -228,7 +217,8 @@ def _parecer_nvidia(m: Maquina, p: Placa) -> Parecer:
 def _parecer_llamacpp(m: Maquina, p: Placa | None) -> Parecer:
     carve = p.vram_gib if p and p.integrada_amd else 0.0
     total = m.ram_gib + carve
-    quant = compactacao(total)
+    indicado = catalogo.indicado(total)
+    quant = indicado.id if indicado else ""
     vulkan = p is not None
     motor = "llama.cpp com Vulkan" if vulkan else "llama.cpp só no processador"
     r = Parecer(
@@ -236,13 +226,13 @@ def _parecer_llamacpp(m: Maquina, p: Placa | None) -> Parecer:
         porque="Roda com o pacote pronto do llama.cpp, sem compilar e sem mudar o sistema."
         if quant
         else "A memória não basta para o Qwen4-35B-A3B com folga.",
-        passos=["Seguir docs/COMPARATIVO.md, plano do llama.cpp"] if quant else [],
+        passos=["bash instalar.sh tudo   (ou, na janela: Escolher modelo)"] if quant else [],
         alternativas=[],
         evitar=["vLLM e SGLang: feitos para placas com muito mais memória.", "Basalt: só NVIDIA."],
         atencao=[],
     )
-    if quant:
-        precisa = NUCLEO[quant] + TABELA + 5
+    if indicado:
+        precisa = indicado.baixar_gib + 5
         if m.livre_gib < precisa:
             r.atencao.append(f"Disco: {m.livre_gib:.0f} GB livres. Deixe pelo menos {precisa:.0f} GB.")
     if p is None:
@@ -253,7 +243,7 @@ def _parecer_llamacpp(m: Maquina, p: Placa | None) -> Parecer:
         return r
 
     if p.gfx == "gfx1103":
-        r.porque += " Relatos com a 780M: de 24 a 27 tok/s (não testado por nós)."
+        r.porque += " Medido numa 780M com um pente de RAM: 13,5 tok/s. Com dois, há relatos de 24 a 27."
         r.alternativas.append(
             "Strata compilado para a 780M: experimental, usa Docker e ROCm. Um relato com 32 GB: "
             "25,6 tok/s na resposta e 458 tok/s na leitura."
@@ -266,8 +256,8 @@ def _parecer_llamacpp(m: Maquina, p: Placa | None) -> Parecer:
             r.atencao.append(
                 f"A BIOS reserva {carve:.0f} GB para a placa. Em geral é melhor deixar em automático ou 4 GB."
             )
-        if quant:
-            falta = NUCLEO[quant] + 3.5
+        if indicado:
+            falta = indicado.nucleo_gib + 3.5
             if p.gtt_gib and p.gtt_gib + carve < falta:
                 alvo = math.ceil(min(falta, total - 8))
                 r.atencao.append(
@@ -297,6 +287,56 @@ def recomendar(m: Maquina) -> Parecer:
     return r
 
 
+@dataclass
+class Opcao:
+    """Um motor com um modelo, e se cabe nesta máquina."""
+
+    motor: str  # strata | llamacpp
+    modelo: str
+    baixar_gib: float
+    memoria_gib: float  # modelo, contexto de 32 mil e buffers
+    situacao: str  # cabe | apertado | não cabe
+    qualidade: str
+    recomendado: bool = False
+    titulo: str = ""
+    nota: str = ""
+
+
+def opcoes(m: Maquina, modelos: list[catalogo.Modelo] | None = None) -> list[Opcao]:
+    """O que dá para escolher nesta máquina (painel e "instalar.sh modelo"). No máximo uma é recomendada."""
+    modelos = catalogo.carregar() if modelos is None else modelos
+    resultado: list[Opcao] = []
+    nvidia = any(p.fabricante == "nvidia" and p.vram_gib >= 5.5 and p.cuda >= 7.5 for p in m.placas)
+    amd = next((p for p in m.placas if p.integrada_amd), None)
+    total = m.ram_gib + (amd.vram_gib if amd else 0.0)
+    alcance = amd.vram_gib + amd.gtt_gib if amd else m.ram_gib
+    # Com uma NVIDIA que atende, só o Compact do Strata é recomendado
+    indicado = None if nvidia else catalogo.indicado(total, modelos)
+
+    if nvidia:
+        situacao = "cabe" if m.ram_gib >= 28 else "apertado"
+        resultado.append(Opcao("strata", "Compact", 30.0, 28.0, situacao, "boa", True, "Qwen4 35B, Compact"))
+
+    for modelo in modelos:
+        memoria = modelo.memoria_gib
+        if memoria + 4 > total:
+            situacao = "não cabe"
+        elif memoria + 1 <= alcance:
+            situacao = "cabe"
+        elif memoria <= total - 6:
+            situacao = "apertado"
+        else:
+            situacao = "não cabe"
+        recomendado = modelo == indicado and situacao != "não cabe"
+        resultado.append(
+            Opcao(
+                "llamacpp", modelo.id, modelo.baixar_gib, memoria, situacao, modelo.qualidade, recomendado,
+                modelo.titulo, modelo.nota,
+            )
+        )
+    return resultado
+
+
 def texto(m: Maquina, r: Parecer) -> str:
     linhas = [
         "O QUE ENCONTREI",
@@ -323,14 +363,20 @@ def texto(m: Maquina, r: Parecer) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--json", action="store_true", help="saída em JSON, para guardar ou comparar")
+    ap.add_argument("--modelo", action="store_true", help="só o nome do modelo recomendado")
     args = ap.parse_args(argv)
     if platform.system() != "Linux":
         print("Este diagnóstico só funciona no Linux. Veja docs/COMPARATIVO.md.", file=sys.stderr)
         return 1
     m = coletar()
+    if args.modelo:
+        nome = next((o.modelo for o in opcoes(m) if o.recomendado), "")
+        print(nome)
+        return 0 if nome else 1
     r = recomendar(m)
     if args.json:
-        print(json.dumps({"maquina": asdict(m), "parecer": asdict(r)}, ensure_ascii=False, indent=2))
+        dados = {"maquina": asdict(m), "parecer": asdict(r), "opcoes": [asdict(o) for o in opcoes(m)]}
+        print(json.dumps(dados, ensure_ascii=False, indent=2))
     else:
         print(texto(m, r))
     return 0

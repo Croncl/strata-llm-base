@@ -7,10 +7,10 @@ Resumo da documentação oficial do Strata 0.2.41, lida em 24/12/2026. **Este ki
 |---|---|---|
 | NVIDIA RTX 20, 30, 40 e 50 | suportada, no Linux e no Windows | Linux: sim (6 GB ou mais de VRAM e 32 GB de RAM) |
 | NVIDIA GTX 10 | experimental, com o motor CUDA 12 | não testado |
-| Radeon RX 7900, 7800, 7700, 9070 e 9060 XT | suportada | não: o `verificar` exige NVIDIA |
+| Radeon RX 7900, 7800, 7700, 9070 e 9060 XT | suportada | pelo llama.cpp, não testado |
 | Radeon RX 6600 a 6900 | tem motor pronto, não validado | não |
 | Ryzen AI Max (Strix Halo) | suportada | não |
-| **Radeon 780M e 760M** (Ryzen 7040 e 8040) | **experimental, só no Linux, compilando o motor** | não |
+| **Radeon 780M e 760M** (Ryzen 7040 e 8040) | **experimental, só no Linux, compilando o motor** | **sim, pelo llama.cpp** ([ADR 0016](decisoes/0016-escolha-do-modelo-pela-maquina.md)) |
 
 Fontes: [AMD_HIP.md](https://github.com/Niko1221/Strata/blob/main/docs/AMD_HIP.md),
 [RADEON_780M.md](https://github.com/Niko1221/Strata/blob/main/docs/RADEON_780M.md) e
@@ -36,7 +36,8 @@ importa mais do que a placa.
 O plano completo, com comandos, está em [COMPARATIVO.md](COMPARATIVO.md), de 28/12/2026. Ele traz também um relato com
 780M e 32 GB que não existia quando esta página foi escrita.
 
-**Ainda não testado por nós.** O caminho sugerido é o llama.cpp com Vulkan, que dispensa compilar o Strata e o ROCm:
+**Testado em 28/12/2026 num Ryzen 7 H 255:** `bash instalar.sh tudo` usa o llama.cpp com Vulkan, que dispensa compilar o
+Strata e o ROCm. À mão, o caminho é este:
 
 | Relato publicado | Configuração | Geração |
 |---|---|---|

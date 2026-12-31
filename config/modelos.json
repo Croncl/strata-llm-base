@@ -1,0 +1,206 @@
+{
+  "versao": 1,
+  "conferido_em": "2026-12-28",
+  "llamacpp": {
+    "versao": "b13748",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13748/llama-b13748-bin-ubuntu-vulkan-x64.tar.gz",
+    "sha256": "cefae02b52b757b9d72c4120b84236c7787bf6a163cd272f4c2b0962ebcd015f"
+  },
+  "familias": {
+    "qwen4-35b-a3b": {
+      "alias": "qwen4-35b-a3b",
+      "argumentos": "--lazy-mode on -ot per_layer_token_embd=CPU --reasoning-effort low --spec-type draft-mtp --spec-draft-n-max 1",
+      "fontes": [
+        "https://www.modelscope.cn/models/unsloth/Qwen4-35B-A3B-GGUF/resolve/master",
+        "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main"
+      ]
+    },
+    "glm-4.7-flash": {
+      "alias": "glm-4.7-flash",
+      "argumentos": "",
+      "fontes": [
+        "https://www.modelscope.cn/models/unsloth/GLM-4.7-Flash-GGUF/resolve/master",
+        "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/main"
+      ]
+    },
+    "inkling-2-mini": {
+      "alias": "inkling-2-mini",
+      "argumentos": "",
+      "fontes": [
+        "https://www.modelscope.cn/models/ggml-org/Inkling-2-Mini-GGUF/resolve/master",
+        "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/main"
+      ]
+    },
+    "gemma-4-26b": {
+      "alias": "gemma-4-26b",
+      "argumentos": "",
+      "fontes": [
+        "https://www.modelscope.cn/models/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/master",
+        "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main"
+      ]
+    }
+  },
+  "modelos": [
+    {
+      "id": "UD-IQ1_M",
+      "titulo": "Qwen4 35B, UD-IQ1_M",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "baixa",
+      "recomendar_a_partir_gib": 15,
+      "arquivos": [
+        {
+          "caminho": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
+          "bytes": 10825818208,
+          "sha256": "0853d8fb30bf39283ae641ace1a882db3525618c7a3e08c0dd56c9d4655810fe"
+        },
+        {
+          "caminho": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "UD-IQ2_XS",
+      "titulo": "Qwen4 35B, UD-IQ2_XS",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "razoável",
+      "recomendar_a_partir_gib": 20,
+      "arquivos": [
+        {
+          "caminho": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+          "bytes": 12954108000,
+          "sha256": "790e2aa968be66f52fd0a0c0d34d41f7f4c1695e63bdb6e72212027076a2b155"
+        },
+        {
+          "caminho": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "UD-IQ2_S",
+      "titulo": "Qwen4 35B, UD-IQ2_S",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "razoável",
+      "arquivos": [
+        {
+          "caminho": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
+          "bytes": 14020075616,
+          "sha256": "b3564a9210e118b22a3062d741ab28a8e1038f6a94ae9b8e0ae3217cb368f8c4"
+        },
+        {
+          "caminho": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "UD-IQ3_XXS",
+      "titulo": "Qwen4 35B, UD-IQ3_XXS",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "boa",
+      "recomendar_a_partir_gib": 28,
+      "nota": "13,5 tok/s na 780M com um pente de RAM",
+      "arquivos": [
+        {
+          "caminho": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "bytes": 17214963808,
+          "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30"
+        },
+        {
+          "caminho": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "UD-IQ4_XS",
+      "titulo": "Qwen4 35B, UD-IQ4_XS",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "muito boa",
+      "arquivos": [
+        {
+          "caminho": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "bytes": 20516282464,
+          "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+        },
+        {
+          "caminho": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "UD-Q4_K_XL",
+      "titulo": "Qwen4 35B, UD-Q4_K_XL",
+      "familia": "qwen4-35b-a3b",
+      "qualidade": "ótima",
+      "recomendar_a_partir_gib": 44,
+      "arquivos": [
+        {
+          "caminho": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "bytes": 24719106144,
+          "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
+        },
+        {
+          "caminho": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "no_disco": true
+        }
+      ]
+    },
+    {
+      "id": "GLM-4.7-Flash-Q4_K_M",
+      "titulo": "GLM 4.7 Flash, Q4_K_M",
+      "familia": "glm-4.7-flash",
+      "qualidade": "boa",
+      "nota": "11,1 tok/s na 780M, pelo Ollama",
+      "arquivos": [
+        {
+          "caminho": "GLM-4.7-Flash-Q4_K_M.gguf",
+          "bytes": 18312339808,
+          "sha256": "29837ed2c0fc5f51981adf8ac8083fcf80743c598381f13e9f06cbad0498b174"
+        }
+      ]
+    },
+    {
+      "id": "Inkling-2-Mini-IQ4_NL",
+      "titulo": "Inkling 2 Mini, IQ4_NL",
+      "familia": "inkling-2-mini",
+      "qualidade": "boa",
+      "nota": "não testado aqui",
+      "arquivos": [
+        {
+          "caminho": "Inkling-2-Mini-IQ4_NL.gguf",
+          "bytes": 17627940768,
+          "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-26B-UD-IQ4_NL",
+      "titulo": "Gemma 4 26B, UD-IQ4_NL",
+      "familia": "gemma-4-26b",
+      "qualidade": "boa em textos",
+      "nota": "não testado aqui",
+      "arquivos": [
+        {
+          "caminho": "gemma-4-26B-A4B-it-UD-IQ4_NL.gguf",
+          "bytes": 13613037280,
+          "sha256": "eeb867f279ea5a3d52a0dc15fe8ada677b3328a328530957f3f9a5da93cb10b8"
+        }
+      ]
+    }
+  ]
+}

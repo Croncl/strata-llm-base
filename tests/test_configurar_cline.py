@@ -55,6 +55,28 @@ class ConfigurarCline(unittest.TestCase):
             configurar(self.pasta, URL, "s", "qwen", 32768)
         self.assertEqual((self.pasta / "providers.json").read_text(), "{quebrado")
 
+    def test_nome_na_lista_do_cline(self):
+        configurar(self.pasta, URL, "s", "qwen", 32768)
+        self.assertEqual(self.ler("models.json")["providers"][PROVEDOR]["provider"]["name"], "IA local")
+
+    def test_corrige_a_segunda_copia_da_chave(self):
+        # A extensão guarda outra cópia em secrets.json, ao lado da pasta settings
+        self.pasta.mkdir()
+        segredos = self.pasta.parent / "secrets.json"
+        segredos.write_text(json.dumps({"openAiApiKey": "errada", "geminiApiKey": "g"}))
+        configurar(self.pasta, URL, "certa", "qwen", 32768)
+        self.assertEqual(json.loads(segredos.read_text()), {"openAiApiKey": "certa", "geminiApiKey": "g"})
+        self.assertEqual(stat.S_IMODE(segredos.stat().st_mode), 0o600)
+        self.assertEqual(len(list(self.pasta.parent.glob("secrets.json.bak-*"))), 1)
+
+    def test_nao_cria_nem_mexe_em_segredos_de_outros(self):
+        configurar(self.pasta, URL, "s", "qwen", 32768)
+        segredos = self.pasta.parent / "secrets.json"
+        self.assertFalse(segredos.exists())
+        segredos.write_text('{"geminiApiKey": "g"}')
+        configurar(self.pasta, URL, "s", "qwen", 32768)
+        self.assertEqual(segredos.read_text(), '{"geminiApiKey": "g"}')
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,25 @@ S="$RAIZ/scripts"
 
 no_ar() { curl -fsS --max-time 5 "$STRATA_URL/health" >/dev/null 2>&1; }
 
+# Sem NVIDIA: llama.cpp, com o modelo que o diagnóstico recomenda (ADR 0016)
+if [ "$(motor)" = llamacpp ]; then
+  titulo "Passo 1 de 4: conferir o computador"
+  python3 "$RAIZ/ferramentas/diagnostico.py"
+  titulo "Passo 2 de 4: programa e modelo"
+  if [ -f "${LLAMA_MODELO:-}" ] && [ -x "${LLAMA_BIN:-}" ]; then ok "Já instalado: $(basename "$LLAMA_MODELO")"
+  else bash "$S/modelo.sh"
+  fi
+  titulo "Passo 3 de 4: iniciar e testar"
+  bash "$S/strata.sh" iniciar
+  bash "$S/testar.sh" motor
+  bash "$S/testar.sh" seguranca
+  titulo "Passo 4 de 4: atalhos"
+  if confirmar "Criar o ícone na área de trabalho e os atalhos no menu?"; then bash "$S/atalhos.sh" criar; fi
+  titulo "Pronto"
+  info "Chat: $STRATA_URL   Editor de código: bash instalar.sh editor"
+  exit 0
+fi
+
 titulo "Passo 1 de 5: conferir o computador"
 bash "$S/verificar.sh" ||
   morrer "Corrija as falhas acima e rode de novo: bash instalar.sh tudo (driver: docs/DRIVER.md; placas: docs/PLACAS.md)"

@@ -17,7 +17,12 @@ import time
 import urllib.request
 from pathlib import Path
 
-ATALHOS = Path(__file__).resolve().parent.parent / "scripts" / "atalhos.sh"
+import catalogo
+import diagnostico
+
+SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+ATALHOS = SCRIPTS / "atalhos.sh"
+MODELO = SCRIPTS / "modelo.sh"
 LOG = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "ia-local" / "painel.log"
 
 
@@ -38,6 +43,24 @@ def fim_do_log(caminho: Path, linhas: int = 8) -> str:
     except OSError:
         return ""
     return "\n".join(texto.strip().splitlines()[-linhas:])
+
+
+def progresso_do_log(caminho: Path) -> tuple[float, str] | None:
+    """Último "PROGRESSO 37.5% de ..." do baixador: (porcentagem, texto). None se não há download."""
+    ultima = fim_do_log(caminho, 1)
+    achado = re.fullmatch(r"PROGRESSO (([\d.]+)% .*)", ultima)
+    return (float(achado[2]), achado[1]) if achado else None
+
+
+def linha_da_tabela(o: diagnostico.Opcao, pronto: bool) -> tuple[str, str, str, str, str]:
+    """Colunas da lista de modelos: modelo, neste computador, qualidade, memória, download."""
+    return (
+        (o.titulo or o.modelo) + ("  (recomendado)" if o.recomendado else ""),
+        o.situacao,
+        o.qualidade,
+        f"{o.memoria_gib:.0f} GB",
+        "já está aqui" if pronto else f"{o.baixar_gib:.0f} GB",
+    )
 
 
 CLARO = {"fundo": "#f4f5f7", "texto": "#1e2127", "destaque": "#2f6fde", "sobre_destaque": "#ffffff"}
@@ -107,9 +130,9 @@ def cores_do_sistema(config: Path | None = None) -> dict[str, str]:
     return dict(ESCURO if prefere_escuro(config) else CLARO)
 
 
-def main(url: str) -> None:
+def main(url: str, pasta: str) -> None:
     import tkinter as tk
-    from tkinter import messagebox, ttk
+    from tkinter import filedialog, messagebox, ttk
 
     cores = cores_do_sistema()
     fundo, texto, destaque = cores["fundo"], cores["texto"], cores["destaque"]
@@ -137,7 +160,7 @@ def main(url: str) -> None:
     topo = tk.Frame(quadro, bg=fundo)
     topo.grid(row=0, column=0, sticky="w")
     rotulo(topo, 17, "bold", text="IA local").pack(anchor="w")
-    rotulo(topo, 10, cor=apagado, text="Qwen4 no seu computador").pack(anchor="w")
+    rotulo(topo, 10, cor=apagado, text="Modelos no seu computador").pack(anchor="w")
 
     painel_estado = tk.Frame(
         quadro, bg=cartao, padx=14, pady=12, highlightthickness=1, highlightbackground=borda
@@ -193,28 +216,38 @@ def main(url: str) -> None:
     processo: subprocess.Popen | None = None
     ligado: bool | None = None
 
-    def executar(acao: str, aviso: str) -> None:
+    def executar(comando: list[str], aviso: str) -> None:
         nonlocal processo
         LOG.parent.mkdir(parents=True, exist_ok=True)
         # Saída num arquivo, não num pipe: o servidor fica em segundo plano e manteria o pipe aberto.
         with LOG.open("w") as saida:
             processo = subprocess.Popen(
-                ["bash", str(ATALHOS), acao], stdin=subprocess.DEVNULL, stdout=saida, stderr=saida
+                ["bash", *comando], stdin=subprocess.DEVNULL, stdout=saida, stderr=saida
             )
         mostrar_estado(aviso, amarelo)
         progresso.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        progresso.configure(mode="indeterminate")
         progresso.start(12)
         atualizar_botoes()
-        acompanhar(acao, time.monotonic())
+        acompanhar(time.monotonic())
 
-    def acompanhar(acao: str, inicio: float) -> None:
+    def acompanhar(inicio: float) -> None:
         nonlocal processo
         if processo is None:
             return
         codigo = processo.poll()
         if codigo is None:
-            detalhe.set(f"Aguarde... {time.monotonic() - inicio:.0f} s")
-            janela.after(500, acompanhar, acao, inicio)
+            baixado = progresso_do_log(LOG)
+            if baixado:
+                progresso.stop()
+                progresso.configure(mode="determinate", value=baixado[0])
+                detalhe.set(baixado[1])
+            else:
+                if str(progresso["mode"]) == "determinate":
+                    progresso.configure(mode="indeterminate")
+                    progresso.start(12)
+                detalhe.set(f"Aguarde... {time.monotonic() - inicio:.0f} s")
+            janela.after(500, acompanhar, inicio)
             return
         processo = None
         progresso.stop()
@@ -227,21 +260,146 @@ def main(url: str) -> None:
     neutro = misturar(fundo, texto, 0.09)
     botoes = {
         "iniciar": botao(
-            2, "▶  Iniciar modelo", lambda: executar("iniciar", "Iniciando o modelo"),
+            2, "▶  Iniciar modelo", lambda: executar([str(ATALHOS), "iniciar"], "Iniciando o modelo"),
             destaque, cores["sobre_destaque"], destaque,
         ),
-        "abrir": botao(3, "Abrir chat no navegador", lambda: executar("abrir", "Abrindo o chat"), neutro, texto, borda),
-        "parar": botao(4, "■  Encerrar modelo", lambda: executar("parar", "Encerrando"), fundo, vermelho, vermelho),
+        "abrir": botao(
+            3, "Abrir chat no navegador", lambda: executar([str(ATALHOS), "abrir"], "Abrindo o chat"),
+            neutro, texto, borda,
+        ),
+        "modelo": botao(4, "Escolher modelo...", lambda: escolher_modelo(), neutro, texto, borda),
+        "parar": botao(
+            5, "■  Encerrar modelo", lambda: executar([str(ATALHOS), "parar"], "Encerrando"),
+            fundo, vermelho, vermelho,
+        ),
     }
 
     rodape = tk.Frame(quadro, bg=fundo)
-    rodape.grid(row=5, column=0, sticky="ew", pady=(12, 0))
+    rodape.grid(row=6, column=0, sticky="ew", pady=(12, 0))
     rotulo(rodape, 9, cor=apagado, text="Fechar a janela não encerra o modelo.").pack(side="left")
     janela.bind("<Escape>", lambda _e: janela.destroy())
 
+    def escolher_modelo() -> None:
+        """Mostra o que o diagnóstico achou e as opções para esta máquina; nada muda até confirmar."""
+        maquina = diagnostico.coletar()
+        opcoes = diagnostico.opcoes(maquina)
+        tela = tk.Toplevel(janela, bg=fundo, padx=22, pady=18)
+        tela.title("Escolher modelo")
+        tela.resizable(False, False)
+        tela.transient(janela)
+        tela.bind("<Escape>", lambda _e: tela.destroy())
+
+        rotulo(tela, 14, "bold", text="Modelo para este computador").pack(anchor="w")
+        placas = ", ".join(p.nome for p in maquina.placas) or "sem placa de vídeo"
+        rotulo(tela, 9, cor=apagado, text=f"{maquina.cpu}\n{maquina.ram_gib:.0f} GB de RAM, {placas}",
+               justify="left").pack(anchor="w", pady=(2, 10))
+
+        caminho = tk.StringVar(value=pasta)
+        catalogados = {m.id: m for m in catalogo.carregar()}
+        estilo.configure(
+            "IA.Treeview", background=cartao, fieldbackground=cartao, foreground=texto, font=fonte(10),
+            rowheight=30, bordercolor=borda, borderwidth=1,
+        )
+        estilo.configure("IA.Treeview.Heading", background=neutro, foreground=texto, font=fonte(9, "bold"))
+        estilo.map(
+            "IA.Treeview", background=[("selected", destaque)],
+            foreground=[("selected", cores["sobre_destaque"])],
+        )
+        area = tk.Frame(tela, bg=fundo)
+        area.pack(fill="both")
+        colunas = (
+            ("Modelo", 270), ("Neste computador", 130), ("Qualidade", 110), ("Memória", 75), ("Baixar", 95),
+        )
+        tabela = ttk.Treeview(
+            area, columns=[c for c, _ in colunas], show="headings", style="IA.Treeview",
+            height=min(len(opcoes), 9), selectmode="browse",
+        )
+        for nome, largura in colunas:
+            tabela.heading(nome, text=nome, anchor="w")
+            tabela.column(nome, width=largura, anchor="w", stretch=False)
+        tabela.tag_configure("nao", foreground=misturar(apagado, fundo, 0.35))
+        tabela.pack(side="left")
+        if len(opcoes) > 9:
+            barra = ttk.Scrollbar(area, command=tabela.yview)
+            barra.pack(side="left", fill="y")
+            tabela.configure(yscrollcommand=barra.set)
+        por_id = {o.modelo: o for o in opcoes}
+
+        def preencher(*_evento) -> None:
+            """Refeita quando a pasta muda, porque "já está aqui" depende dela."""
+            marcado = tabela.selection() or tuple(o.modelo for o in opcoes if o.recomendado)
+            tabela.delete(*tabela.get_children())
+            for o in opcoes:
+                m = catalogados.get(o.modelo)
+                pronto = m is not None and m.pronto(Path(caminho.get()))
+                tabela.insert(
+                    "", "end", iid=o.modelo, values=linha_da_tabela(o, pronto),
+                    tags=("nao",) if o.situacao == "não cabe" else (),
+                )
+            tabela.selection_set(marcado)
+            if marcado:
+                tabela.focus(marcado[0])
+
+        nota = tk.StringVar()
+
+        def ao_escolher(_evento=None) -> None:
+            o = por_id.get(next(iter(tabela.selection()), ""))
+            partes = [o.nota] if o and o.nota else []
+            if o and o.situacao == "apertado":
+                partes.append("apertado: feche outros programas antes de iniciar")
+            elif o and o.situacao == "não cabe":
+                partes.append("precisa de mais memória do que este computador tem")
+            nota.set(". ".join(p[0].upper() + p[1:] for p in partes))
+
+        tabela.bind("<<TreeviewSelect>>", ao_escolher)
+        rotulo(tela, 9, cor=apagado, textvariable=nota).pack(anchor="w", pady=(6, 0))
+        rotulo(tela, 9, cor=apagado, text="Pasta dos arquivos").pack(anchor="w", pady=(10, 2))
+        linha_pasta = tk.Frame(tela, bg=fundo)
+        linha_pasta.pack(fill="x")
+        tk.Entry(
+            linha_pasta, textvariable=caminho, font=fonte(10), bg=cartao, fg=texto, insertbackground=texto,
+            relief="flat", highlightthickness=1, highlightbackground=borda, highlightcolor=destaque,
+        ).pack(side="left", fill="x", expand=True, ipady=4)
+
+        def simples(pai: tk.Misc, nome: str, comando, base: str, frente: str) -> tk.Button:
+            return tk.Button(
+                pai, text=nome, command=comando, font=fonte(10, "bold"), bg=base, fg=frente, relief="flat",
+                bd=0, activebackground=misturar(base, frente, 0.14), activeforeground=frente, padx=12, pady=6,
+                highlightthickness=1, highlightbackground=borda, cursor="hand2",
+            )
+
+        def procurar() -> None:
+            nova = filedialog.askdirectory(parent=tela, initialdir=caminho.get(), title="Pasta dos arquivos")
+            if nova:
+                caminho.set(nova)
+                preencher()
+
+        simples(linha_pasta, "Procurar", procurar, neutro, texto).pack(side="left", padx=(6, 0))
+
+        def confirmar() -> None:
+            nonlocal pasta
+            escolhido = next(iter(tabela.selection()), "")
+            if not escolhido or por_id[escolhido].situacao == "não cabe":
+                messagebox.showinfo("IA local", "Escolha um modelo que caiba neste computador.", parent=tela)
+                return
+            pasta = caminho.get().strip() or pasta
+            tela.destroy()
+            executar([str(MODELO), escolhido, pasta, "--sim"], "Preparando o modelo")
+
+        acoes = tk.Frame(tela, bg=fundo)
+        acoes.pack(fill="x", pady=(14, 0))
+        simples(acoes, "Usar este modelo", confirmar, destaque, cores["sobre_destaque"]).pack(side="right")
+        simples(acoes, "Cancelar", tela.destroy, neutro, texto).pack(side="right", padx=(0, 6))
+        preencher()
+        tabela.bind("<Return>", lambda _e: confirmar())
+        tabela.focus_set()
+        tela.grab_set()
+
     def atualizar_botoes() -> None:
         ocupado = processo is not None
-        for chave, inutil in (("iniciar", ligado is True), ("abrir", False), ("parar", ligado is False)):
+        for chave, inutil in (
+            ("iniciar", ligado is True), ("abrir", False), ("modelo", False), ("parar", ligado is False),
+        ):
             habilitar(botoes[chave], not (ocupado or inutil))
 
     # A consulta roda em outra linha de execução para a janela não travar.
@@ -268,4 +426,7 @@ def main(url: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080")
+    main(
+        sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080",
+        sys.argv[2] if len(sys.argv) > 2 else str(Path.home() / "llm"),
+    )

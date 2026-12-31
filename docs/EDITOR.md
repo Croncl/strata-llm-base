@@ -4,6 +4,9 @@ A extensão [Cline](https://github.com/cline/cline) coloca o Qwen4 local dentro 
 o código, lê e altera arquivos e roda comandos, pedindo sua aprovação. Funciona igual no VSCodium e no VS Code.
 O porquê da escolha está na [ADR 0010](decisoes/0010-cline-no-vscodium-e-vscode.md).
 
+Na Radeon 780M o motor é o llama.cpp (`MOTOR=llamacpp`, [ADR 0015](decisoes/0015-llamacpp-em-placa-amd.md)): os passos
+são os mesmos e o Model ID é `qwen4-35b-a3b`.
+
 ## Configurar em 4 passos
 
 Rode os comandos na pasta deste projeto, **sem `sudo`**.
@@ -32,7 +35,7 @@ No Cline, clique na engrenagem ⚙️. Os campos devem ficar assim:
 
 | Campo | O que colocar |
 |---|---|
-| API Provider | `OpenAI Compatible` |
+| API Provider | `IA local` (é o `OpenAI Compatible`, com o nome que o kit grava; antes era `Strata local`) |
 | Base URL | `http://127.0.0.1:8080/v1` |
 | API Key | a sua chave (veja abaixo) |
 | Model ID | `qwen4-35b-a3b-compact` |
@@ -54,7 +57,7 @@ O tamanho do contexto importa: sem ele o Cline supõe 128 mil tokens e manda mai
 | O que aparece | O que houve | O que fazer |
 |---|---|---|
 | `Connection error` | O modelo está parado, ou a Base URL está errada | Rode `bash instalar.sh iniciar` e confira a Base URL |
-| `401` | A chave falta ou está errada | Cole a chave em **API Key** e deixe **Custom Headers** vazio |
+| `Invalid API Key` ou `401` | A chave falta ou está errada | Rode `bash instalar.sh editor`, que grava a chave certa, e recarregue o editor. À mão: cole em **API Key** o resultado do comando `cat`, não o comando |
 | `Permissão negada` ao rodar `./instalar.sh` | O disco não guarda a permissão de execução (exFAT, por exemplo) | Use `bash instalar.sh`, sem `sudo` |
 | O Qwen4 não aparece no `ollama list` | É normal: ele roda no Strata, não no Ollama | Use `bash instalar.sh estado` |
 

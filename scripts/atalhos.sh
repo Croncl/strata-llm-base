@@ -39,7 +39,7 @@ icone_area() {
 
 painel() {
   python3 -c 'import tkinter' 2>/dev/null || { avisar "Falta a biblioteca da janela: sudo apt install python3-tk"; return 1; }
-  exec python3 "$RAIZ/ferramentas/painel.py" "$STRATA_URL"
+  exec python3 "$RAIZ/ferramentas/painel.py" "$STRATA_URL" "${LLAMA_PASTA:-$HOME/llm}"
 }
 
 ligar() {

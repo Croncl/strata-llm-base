@@ -4,6 +4,8 @@
 # shellcheck source=scripts/lib.sh
 . "$(dirname "$0")/lib.sh"
 carregar_conf
+# Fora da NVIDIA o motor é o llama.cpp (ADRs 0015 e 0016)
+[ "$(motor)" = llamacpp ] && exec bash "$(dirname "$0")/llamacpp.sh" "$@"
 b=$(strata_bin) || morrer "Strata não instalado. Rode: ./instalar.sh strata"
 
 args=(launch --family "$STRATA_FAMILY" --model "$STRATA_MODEL" --context "$STRATA_CONTEXT"

@@ -58,6 +58,23 @@ carregar_conf() {
   STRATA_URL="http://127.0.0.1:${STRATA_PORT}"
 }
 
+# gravar_conf CHAVE VALOR -> troca (ou acrescenta) uma linha da configuração do usuário
+gravar_conf() {
+  local tmp
+  tmp=$(mktemp "$CONF_DIR/env.XXXXXX") # nasce com permissão 600
+  grep -v "^$1=" "$CONF_FILE" >"$tmp" || true
+  printf '%s=%q\n' "$1" "$2" >>"$tmp"
+  mv "$tmp" "$CONF_FILE"
+}
+
+# Motor desta máquina: o da configuração ou, sem ela, strata com NVIDIA e llamacpp sem
+motor() {
+  if [ -n "${MOTOR:-}" ]; then echo "$MOTOR"
+  elif cat /sys/class/drm/card*/device/vendor 2>/dev/null | grep -c 0x10de >/dev/null; then echo strata
+  else echo llamacpp
+  fi
+}
+
 strata_bin() {
   if tem strata; then command -v strata
   elif [ -x "$HOME/.local/bin/strata" ]; then echo "$HOME/.local/bin/strata"

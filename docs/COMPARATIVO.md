@@ -16,7 +16,7 @@ autor do programa). Relato não é promessa.
 | Computador | Use | Por quê |
 |---|---|---|
 | Notebook RTX 4050 (6 GB) + 32 GB | **Strata Compact**, como está | 27,9 tok/s (medido aqui) |
-| Ryzen 7 255 + Radeon 780M + 32 GB | **llama.cpp com Vulkan**, modelo `UD-IQ3_XXS` | pacote pronto, sem compilar; relatos de 24 a 27 tok/s |
+| Ryzen 7 255 + Radeon 780M + 32 GB | **llama.cpp com Vulkan**, modelo `UD-IQ3_XXS` | 13,5 tok/s com um pente de RAM (medido aqui); relatos de 24 a 27 com dois |
 
 Não há um motor melhor em tudo. A placa e a memória decidem.
 
@@ -50,9 +50,44 @@ Para o teste B: em `~/.config/ia-local/ia-local.env`, troque para `STRATA_MODEL=
 **Só troque se** a geração subir ao menos 20% **e** as respostas do teste T4 continuarem certas **e** sobrarem 2 GB de
 RAM.
 
+## Medido na 780M em 28/12/2026
+
+Ryzen 7 H 255, **um pente** de 32 GB DDR5-5600 (6 GB reservados na BIOS), Debian 13, Mesa 25.0.7, llama.cpp b13748 com
+Vulkan, `UD-IQ3_XXS`, contexto de 32 mil. Uma execução de cada, com 1.925 tokens de entrada e 300 de saída:
+
+| Configuração | Leitura | Geração |
+|---|---|---|
+| sem rascunho | 143 tok/s | 10,6 tok/s |
+| MTP com 2 rascunhos | 157 tok/s | 12,8 tok/s |
+| **MTP com 1 rascunho** (padrão do kit) | 167 tok/s | **13,5 tok/s** |
+
+O modelo coube inteiro na placa sem aumentar a GTT e carregou em 22 s. Sobraram de 4 a 5 GB de RAM com o editor e o
+navegador abertos. Fica abaixo do mínimo de 15 tok/s desta página: o limite é a RAM em um canal só.
+
+Falta medir: 30 minutos de uso, o teste T4 e o segundo pente.
+
+### shifter-780m contra llama.cpp
+
+Mesma máquina, em 28/12/2026, [shifter](https://github.com/busterwood/shifter-780m) no commit `bb0a4c4`, MTP com 1
+rascunho nos dois, contexto de 32 mil. Medido do lado do cliente:
+
+| | llama.cpp `UD-IQ3_XXS` (em uso) | llama.cpp `UD-IQ2_S` | shifter `UD-IQ2_S` |
+|---|---|---|---|
+| Leitura de 6.604 tokens | 169 tok/s (39 s) | 180 tok/s (37 s) | **572 tok/s (11,5 s)** |
+| Geração, código | 14,1 tok/s | 17,1 tok/s | **21,5 tok/s** |
+| Geração, texto | 11,7 tok/s | 15,7 tok/s | **18,5 tok/s** |
+| Chamadas de ferramenta (6 casos) | 5 | 4 | 5 |
+| Tarefa pequena no Cline | cerca de 153, 188 e 160 s | não medido | mais de 170 (interrompida), 104 e 159 s |
+
+- O shifter **não abriu com o `UD-IQ3_XXS`**: faltou memória da placa (18,6 GiB alcançáveis). Só coube o `UD-IQ2_S`.
+- Em tarefa pequena o ganho quase some: a leitura pesa pouco. Deve aparecer mais em arquivos e conversas longas.
+- Não tem chave de API, exigida pela [ADR 0003](decisoes/0003-so-localhost-e-chave.md). Por isso não entrou no kit.
+- Ferramentas: nos erros, os dois motores escolheram olhar os arquivos antes de agir, o que um agente pode corrigir.
+
 ## Na outra máquina (780M, 32 GB): plano de implantação
 
-Suposto: Linux (Debian, Ubuntu ou parecido), SSD NVMe. **Ainda não testado por nós.**
+Hoje `bash instalar.sh tudo` faz a etapa 1 sozinho ([ADR 0016](decisoes/0016-escolha-do-modelo-pela-maquina.md)). O
+passo a passo abaixo fica para quem quer fazer à mão. Suposto: Linux (Debian, Ubuntu ou parecido), SSD NVMe.
 
 O ponto apertado é a memória da placa integrada. Por padrão ela alcança cerca de metade da RAM (15 a 16 GB), e o
 modelo `UD-IQ3_XXS` pede perto de 20 GB com o contexto. Por isso o plano tem três etapas, e você para na primeira que

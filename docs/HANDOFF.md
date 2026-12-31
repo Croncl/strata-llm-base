@@ -15,6 +15,8 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 - VSCodium e VS Code pela extensão Cline: [EDITOR.md](EDITOR.md).
 - Atalhos no menu e início automático opcional.
 - Ícone na área de trabalho com janela para iniciar e encerrar (ADR 0013): [PAINEL.md](PAINEL.md).
+- Escolha do modelo pela máquina, no terminal (`bash instalar.sh modelo`) e na janela (ADR 0016). Modelo novo é uma
+  entrada em `config/modelos.json`; os do usuário, em `~/.config/ia-local/modelos.json` ([PAINEL.md](PAINEL.md)).
 - Diagnóstico (`bash instalar.sh diagnostico`, ADR 0014) e comparativo de motores: [COMPARATIVO.md](COMPARATIVO.md).
 - Ideias para arquivos grandes, busca, grafo, Cognoia e Lapida: [IDEIAS.md](IDEIAS.md).
 
@@ -25,19 +27,24 @@ Qwen4-35B-A3B), só em `127.0.0.1`, com chave, pela API da OpenAI.
 - **Texto longo funciona:** achou um código escondido em 22.500 tokens, no começo, no meio e no fim.
 - **DFlash2 é mais lento aqui** que o modo padrão: 23,5 contra 32,7 tok/s em conversa. Fique no padrão.
 - **O modelo pode responder antes de ler o arquivo** no editor (1 vez em 7). Confira o resultado.
+- **Delegar ao Cline na 780M funciona para tarefas pequenas, com revisão:** numa função de 40 linhas, o GLM-4.7-Flash
+  levou 20 minutos e errou 1 de 7 testes; o Qwen4 achou a correção em 4 minutos, com um desvio da regra pedida.
+- **O llama.cpp guarda até 8 GB de conversas na RAM** por padrão; na 780M sobrou 1 GB livre. O kit limita a 512 MB.
 - O Strata atende um pedido por vez: projetos simultâneos entram em fila.
 
-## Próximo passo combinado: máquina com Radeon 780M
+## Máquina com Radeon 780M: funcionando
 
-Ryzen 7 255, Linux, 32 GB de RAM, SSD NVMe, sem NVIDIA. O kit não a instala (o `verificar` para e explica). O plano é
-testar **nela**, seguindo [COMPARATIVO.md](COMPARATIVO.md):
+Ryzen 7 H 255, 32 GB em **um pente**, Debian 13, sem NVIDIA. Qwen4 `UD-IQ3_XXS` no llama.cpp com Vulkan: 13,5 tok/s com
+MTP de 1 rascunho ([COMPARATIVO.md](COMPARATIVO.md)). O modelo fica em `/mnt/dados/llm`. ADRs 0015 e 0016.
 
-1. Clonar este repositório e rodar `bash instalar.sh diagnostico`. Guardar a saída.
-2. Etapa 1: llama.cpp com Vulkan e `UD-IQ3_XXS`. Etapa 2, só se precisar: aumentar a memória da placa. Etapa 3, opcional:
-   Strata compilado.
-3. Conferir `exemplos/cliente.py` contra esse servidor, inclusive a resposta em JSON.
-4. Se funcionar bem, decidir se o kit passa a instalar o llama.cpp em máquinas AMD. Isso substitui a
-   [ADR 0012](decisoes/0012-so-nvidia-rtx.md) por uma nova.
+Falta nela:
+
+1. Segundo pente de 32 GB (SO-DIMM DDR5-5600) e medir de novo: é o maior ganho esperado.
+2. Teste T4, 30 minutos de uso e `exemplos/cliente.py` com resposta em JSON.
+3. `bash instalar.sh tudo` do começo ao fim numa máquina AMD limpa (aqui as partes foram testadas separadas).
+4. Decidir sobre o shifter-780m: lê 3 vezes mais rápido, mas só coube com o `UD-IQ2_S` e não tem chave de API
+   ([medições](COMPARATIVO.md)). Reavaliar com o segundo pente. A cópia compilada está em `/mnt/dados/llm/teste-shifter`.
+5. Instalar `python3-tk` e clicar nos botões do painel com o modelo real.
 
 ## Outras pendências
 

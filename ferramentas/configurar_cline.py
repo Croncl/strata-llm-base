@@ -89,7 +89,7 @@ def configurar(
 
     # Sem isto o Cline supõe 128 mil tokens e estoura o contexto do servidor.
     entrada = modelos.setdefault("providers", {}).setdefault(PROVEDOR, {})
-    entrada["provider"] = {"name": "Strata local", "baseUrl": url, "defaultModelId": modelo}
+    entrada["provider"] = {"name": "IA local", "baseUrl": url, "defaultModelId": modelo}
     entrada.setdefault("models", {})[modelo] = {
         "id": modelo,
         "name": modelo,
@@ -102,6 +102,18 @@ def configurar(
     }
     gravar(arq_modelos, modelos)
     gravar(arq_provedores, provedores)
+
+    # A extensão guarda uma segunda cópia da chave em secrets.json, na pasta acima;
+    # sem corrigi-la o Cline continua usando a chave velha em algumas telas.
+    segredos = pasta.parent / "secrets.json"
+    if segredos.exists():
+        try:
+            dados = json.loads(segredos.read_text(encoding="utf-8"))
+        except ValueError:
+            dados = None
+        if isinstance(dados, dict) and "openAiApiKey" in dados and dados["openAiApiKey"] != chave:
+            dados["openAiApiKey"] = chave
+            gravar(segredos, dados)
     return provedores["lastUsedProvider"] == PROVEDOR
 
 

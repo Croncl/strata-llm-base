@@ -89,7 +89,7 @@ Os detalhes técnicos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 | Item | Mínimo | Observação |
 |---|---|---|
 | Sistema | Linux x86-64 (feito e testado no Debian 13) | No Windows, use o instalador do próprio Strata |
-| GPU | NVIDIA RTX com 6 GB | Parte do modelo fica na RAM. AMD Radeon (inclusive a 780M): veja [docs/PLACAS.md](docs/PLACAS.md) |
+| GPU | NVIDIA RTX com 6 GB, ou Radeon 780M | NVIDIA usa o Strata; as outras, o llama.cpp. Veja [docs/PLACAS.md](docs/PLACAS.md) |
 | Driver NVIDIA | **580.65+** (ou 575.51+ com o motor CUDA 12) | O Debian 13 traz o 550: veja [docs/DRIVER.md](docs/DRIVER.md) |
 | CPU | com AVX2, FMA e F16C | Intel de 4ª geração ou mais nova |
 | RAM | 32 GB | 16 GB abre, mas fica lento |
@@ -104,7 +104,7 @@ cd strata-llm-base
 bash instalar.sh tudo
 ```
 
-O `tudo` confere o computador, instala o Strata, baixa o modelo (cerca de 30 GB), inicia, testa e oferece criar ícones
+O `tudo` confere o computador, instala o motor certo para a placa (Strata com NVIDIA, llama.cpp nas outras), baixa o modelo (cerca de 30 GB), inicia, testa e oferece criar ícones
 na área de trabalho e no menu. Ele pergunta antes de executar o instalador do Strata e antes de baixar o modelo. Se parar no meio, rode de
 novo: o que já está pronto é pulado.
 
@@ -130,7 +130,9 @@ clicar no ícone com o botão direito e escolher **Permitir execução**. Detalh
 
 | Quero | Comando | Ou no menu |
 |---|---|---|
-| Janela com iniciar, encerrar e chat | `bash instalar.sh painel` | IA local: painel |
+| Janela com iniciar, encerrar, chat e escolha do modelo | `bash instalar.sh painel` | IA local: painel |
+| Instalar ou trocar o modelo (llama.cpp) | `bash instalar.sh modelo` | na janela: Escolher modelo |
+| Ver os modelos, ou acrescentar um seu | `bash instalar.sh modelo listar` ou `modelo adicionar` | |
 | Abrir o chat | | IA local: chat |
 | Iniciar o modelo | `bash instalar.sh iniciar` | IA local: iniciar |
 | Parar e liberar a placa de vídeo | `bash instalar.sh parar` | IA local: parar |
@@ -228,6 +230,64 @@ Os passos 2 e 3 são só na primeira vez. Nos outros dias, ligue o modelo e abra
 Para ver a chave: `cat ~/.config/ia-local/strata.key`. Não a publique nem a envie a ninguém.
 
 Os campos do Cline, um por um, e os cuidados de uso estão em **[docs/EDITOR.md](docs/EDITOR.md)**.
+
+## Delegar tarefas ao Cline (missões)
+
+O Claude Code divide o trabalho em missões e revisa; o Cline, no terminal, executa. O quadro é do
+[Cognoia](https://github.com/Croncl/cognoia), cujo README explica a configuração. Os executores ficam em
+`[quest_agents]` no `.cognoia/config.toml`, e as regras de quem faz o quê, no [CLAUDE.md](CLAUDE.md).
+
+| Executor | Modelo | Para quê |
+|---|---|---|
+| `cline` | Qwen4, local | código e dados que não podem sair do computador |
+| `cline-nuvem` | DeepSeek Flash (OpenRouter, pago) | tarefas longas |
+| `cline-free` | `openrouter/free` (cota diária) | missões pequenas, sem dado sensível |
+
+**1. Ligue o modelo local** (só para o `cline`):
+
+```bash
+bash instalar.sh iniciar
+```
+
+**2. Abra um terminal para cada executor que for usar** e deixe aberto (Ctrl+C para parar):
+
+```bash
+cognoia quest run --to cline --watch
+cognoia quest run --to cline-nuvem --watch
+cognoia quest run --to cline-free --watch
+```
+
+Rode todos dentro da pasta do projeto. Eles só gastam recursos quando pegam uma missão.
+
+**3. Peça ao Claude Code**, em outra janela, por exemplo:
+
+> Divida esta tarefa em missões, poste para os executores conforme o CLAUDE.md e revise as entregas.
+
+Para postar à mão:
+
+```bash
+cognoia quest post "Título claro do que fazer" --to cline --accept "Como saber que ficou pronto"
+```
+
+**4. Acompanhe e revise:**
+
+```bash
+cognoia quest board          # o quadro
+cognoia quest show Q-007     # uma missão: histórico e resultado
+cognoia quest approve Q-007  # aprovar não faz merge
+git merge quest/Q-007
+cognoia quest clean Q-007    # remove a cópia de trabalho
+```
+
+**Antes de postar:**
+
+- Faça commit: o executor trabalha numa cópia do último commit e não vê o resto.
+- Toda missão precisa gerar um commit; só ler ou listar não é entregue.
+- Missões em paralelo devem mexer em arquivos diferentes.
+- O executor aprova as próprias ações. Com `sandbox = true` ele só grava na cópia da missão e nas pastas
+  liberadas, mas tem rede: pode enviar para fora o que consegue ler.
+- O Cline nunca usa modelo Claude.
+- Missão `blocked`: veja o motivo com `quest show`; depois `quest reopen` ou `quest cancel`.
 
 ## Usar com o voice2prompt
 
