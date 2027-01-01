@@ -27,7 +27,7 @@ O Cline nunca usa modelo Claude. Sem `-P` e `-m` no comando, o padrão dele é u
 ## 3. Registrar os executores
 
 Em `~/.config/cognoia/config.toml`, que vale para todos os projetos da máquina. Modelo de entrada
-(troque o modelo pelo que escolheu; `<CLINE>` é a pasta do pacote, em `$(npm root -g)/cline`):
+(troque o modelo pelo que escolheu):
 
 ```toml
 questboard = true
@@ -36,10 +36,13 @@ questboard = true
 cmd = "cline --data-dir /home/SEU_USUARIO/.local/share/cognoia/cline-nuvem -P openrouter -m {model} -y"
 model = "deepseek/deepseek-v4.1-flash-1214"
 sandbox = true
-read_dirs = ["<CLINE>"]
 write_dirs = ["~/.local/share/cognoia/cline-nuvem"]
 env = { CLINE_TRUST_WORKSPACE = "1" }
 ```
+
+O Cognoia (ADR-100 em diante) libera sozinho no sandbox o `cline` e o `node`, mesmo instalados na pasta
+pessoal. Se as missões bloquearem com `execvp cline: No such file or directory`, atualize o Cognoia com
+`uv tool install --reinstall` no comando do passo 1.
 
 `CLINE_TRUST_WORKSPACE` desliga a confirmação de pasta confiável do Cline: poste só missões suas.
 As demais opções estão no [README do Cognoia](https://github.com/Croncl/cognoia#readme).
@@ -50,6 +53,19 @@ As demais opções estão no [README do Cognoia](https://github.com/Croncl/cogno
 cognoia init
 cognoia quest run --to cline-nuvem --watch
 ```
+
+### Modelos grátis só enquanto houver cota
+
+O `quest run` não confere cota: sem ela, cada missão que o `cline-free` pega fica bloqueada. Com a entrada
+`[quest_agents.cline-free]` (igual à da nuvem, com `model = "openrouter/free"` e a pasta `cline-free`),
+rode no lugar dele, dentro do projeto:
+
+```bash
+python3 /caminho/do/strata-llm-base/ferramentas/cline_free_watch.py
+```
+
+Ele faz um pedido mínimo ao OpenRouter antes de pegar cada missão (gasta um da cota), espera 15 minutos
+quando não há cota e reabre a missão que bloquear porque a cota acabou no meio.
 
 Copie para o `CLAUDE.md` do projeto a seção "Missões (orquestração)" [deste](../CLAUDE.md) e ajuste os tipos de
 missão. Para projeto com Blender, mande essas missões para o executor de nuvem e peça o script Python junto com
